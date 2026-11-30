@@ -3,9 +3,15 @@
    ========================================================= */
 
 @media (max-width: 900px) {
+    .main-content.container {
+        max-width: 100%;
+        padding-inline: 12px;
+    }
+
     .detalhes-container {
-        grid-template-columns: 1fr;
-        width: min(100% - 1.5rem, 800px);
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 1rem;
     }
 
     .historico { position: static; order: 2; }
@@ -13,22 +19,65 @@
 }
 
 @media (max-width: 650px) {
-
+    .main-content.container {
+        padding-inline: 8px;
+    }
 
     .detalhes-container {
-        width: calc(100% - 1rem);
+        width: 100%;
         gap: 0.75rem;
     }
 
     .card-painel,
     .historico {
-        padding: 1rem;
+        padding: 0.875rem;
         border-radius: 8px;
+    }
+
+    .card-header-flex.requerimento-cabecalho {
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .requerimento-protocolo .info-label {
+        font-size: 1.15rem;
+        white-space: nowrap;
+    }
+
+    .requerimento-cabecalho .card-titulo {
+        font-size: 1.15rem;
+    }
+
+    .requerimento-cabecalho-data {
+        font-size: 0.68rem;
+    }
+
+    .requerimento-cabecalho .badge {
+        gap: 0.25rem;
+        padding: 0.32rem 0.45rem;
+        font-size: 0.67rem;
+    }
+
+    .acao-status-lista {
+        flex-wrap: wrap;
+    }
+
+    .acao-status-item {
+        flex: 1 1 calc(50% - 3px);
+    }
+
+    .acao-status-item .acao-status-botao {
+        height: auto;
+        min-height: 48px;
     }
 
     .painel-acoes { padding: 0; }
     .painel-acoes-titulo { padding: 1rem; }
     .acao-botoes { padding: 14px; }
+    .acao-status-disponiveis { padding: 12px; }
+    .acao-acoes-adicionais { padding: 8px 12px 10px; }
+    .acao-botoes-adicionais { flex-wrap: wrap; padding: 0; }
     .acao-modal-cabecalho { padding: 16px 16px 13px; }
     .acao-modal-conteudo { padding: 16px; }
     .acao-modal-rodape { gap: 7px; }
@@ -36,11 +85,49 @@
     .btn-modal-secundario { min-width: 0; min-height: 36px; padding: 0 11px; }
 
     .grid-2,
+    .grid-3,
     .form-status,
     .timeline-heading {
         grid-template-columns: 1fr;
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .grid-3 { gap: 0.75rem; }
+
+    .timeline-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.35rem 0.5rem;
+    }
+
+    .badge-status {
+        grid-column: 1;
+        grid-row: 1;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .timeline-date {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 0.68rem;
+        text-align: right;
+    }
+
+    .timeline-sep { display: none; }
+
+    .timeline-responsavel-inline {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .timeline-toggle-btn {
+        grid-column: 2;
+        grid-row: 2;
+        margin-left: 0;
     }
 
     .card-header-flex {
@@ -71,11 +158,11 @@
         flex-basis: 100%;
     }
 
-    .timeline { padding-left: 1.65rem; }
-    .timeline::before { left: 0.38rem; }
+    .timeline { padding-left: 1.35rem; }
+    .timeline::before { left: 0.3rem; }
     .timeline-badge {
-        left: -1.65rem;
-        width: 0.85rem;
-        height: 0.85rem;
+        left: -1.35rem;
+        width: 0.8rem;
+        height: 0.8rem;
     }
 }

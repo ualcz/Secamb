@@ -2,13 +2,42 @@
    LAYOUT & CONTAINERS
    ========================================================= */
 
+.main-content.container {
+    max-width: 90%;
+}
+
 .detalhes-container {
-    width: min(1400px, 100% - 2rem);
+    width: min(1840px, 100%);
     margin: 0 auto 2rem;
     display: grid;
     grid-template-columns: minmax(460px, 1.45fr) minmax(0, 2fr);
     gap: 1.25rem;
     align-items: start;
+}
+
+.detalhes-voltar {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 901px) {
+    .historico {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 180px);
+    }
+
+    .historico h3 {
+        margin-bottom: 0.5rem;
+    }
+
+    .historico .timeline {
+        min-height: 0;
+        flex: 1 1 auto;
+        margin-top: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+    }
 }
 
 .protocolo-info { min-width: 0; }

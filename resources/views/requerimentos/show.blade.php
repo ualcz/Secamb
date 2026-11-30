@@ -89,14 +89,15 @@
 
         {{-- CABEÇALHO DO REQUERIMENTO --}}
         <div class="card-painel">
-            <div class="card-header-flex">
-                <div>
-                    <span class="info-label">Nº Protocolo</span>
-                    <h1 class="card-titulo" style="font-size: 1.5rem; color: #2563eb;">
+            <div class="card-header-flex requerimento-cabecalho">
+                <div class="requerimento-protocolo">
+                    <span class="info-label">Nº</span>
+                    <h1 class="card-titulo">
                         {{ date('Y') }}/{{ $requerimento->id }}
                     </h1>
+                    <span class="requerimento-cabecalho-data">{{ $requerimento->created_at->format('d/m/Y \à\s H:i') }}</span>
                 </div>
-                <div>
+                <div class="requerimento-cabecalho-status">
                     @php
                         $statusClass = match($requerimento->status) {
                             \App\Models\Requerimento::STATUS_PROTOCOLADO => 'badge-protocolado',
@@ -123,15 +124,9 @@
                 </div>
             </div>
 
-            <div class="grid-2">
-                <div class="info-grupo">
-                    <span class="info-label">Objeto do Requerimento</span>
-                    <span class="info-valor">{{ $requerimento->objetoDoRequerimento }}</span>
-                </div>
-                <div class="info-grupo">
-                    <span class="info-label">Data e Hora de Envio</span>
-                    <span class="info-valor">{{ $requerimento->created_at->format('d/m/Y \à\s H:i') }}</span>
-                </div>
+            <div class="info-grupo">
+                <span class="info-label">Objeto do Requerimento</span>
+                <span class="info-valor">{{ $requerimento->objetoDoRequerimento }}</span>
             </div>
 
             <div class="info-grupo" style="margin-top: 0.75rem;">

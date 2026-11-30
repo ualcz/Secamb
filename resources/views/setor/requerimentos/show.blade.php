@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="detalhes-container">
-    <x-btn-voltar style="grid-column: span 2;"/>
+    <x-btn-voltar class="detalhes-voltar"/>
 
     {{-- 1. Histórico e Linha do Tempo da Tramitação --}}
     @include('requerimentos.partials.timeline')

@@ -52,7 +52,7 @@
     }
 @endphp
 <div class="detalhes-container">
-    <x-btn-voltar style="grid-column: span 2;" />
+    <x-btn-voltar class="detalhes-voltar" />
 
     @include('requerimentos.partials.timeline')
 
