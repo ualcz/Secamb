@@ -18,20 +18,25 @@
 
 
     <div class="protocolo-info">
-        @if(session('sucesso'))
+        @if(session('success') || session('sucesso'))
             <div class="alert-sucesso">
-                {{ session('sucesso') }}
+                {{ session('success') ?? session('sucesso') }}
             </div>
         @endif
-        <x-loading-overlay
-            form-id="formCorrecao"
-            :mensagens="[
-                'Atualizando status...',
-                'Enviando email para o setor...',
-                'Atualizando sistema...',
-                'Só mais um instante...',
-            ]"
-        />
+        @if(session('erro') || $errors->any())
+            <div class="alert-erro" role="alert">
+                @if(session('erro'))
+                    <p>{{ session('erro') }}</p>
+                @endif
+                @if($errors->any())
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
 
             @php
                 $ultimoHistorico = $requerimento->historicos->sortByDesc('created_at')->first();
@@ -57,12 +62,12 @@
                         </div>
                     </div>
 
-                    <form action="{{ route('requerimentos.reenviar', $requerimento->id) }}" method="POST" enctype="multipart/form-data" id="formCorrecao" class="form-correcao">
+                    <form action="{{ route('requerimentos.reenviar', $requerimento->id) }}" method="POST" enctype="multipart/form-data" class="form-correcao">
                         @csrf
 
                         <div class="mb-3">
                             <label for="motivo_correcao" class="info-label">RESPOSTA À SOLICITAÇÃO DE COMPLEMENTAÇÃO</label>
-                            <textarea name="motivo_correcao" id="motivo_correcao" class="form-control" rows="4" placeholder="Descreva as informações e documentos enviados..." required></textarea>
+                            <textarea name="motivo_correcao" id="motivo_correcao" class="form-control" rows="4" placeholder="Descreva as informações e documentos enviados..." required>{{ old('motivo_correcao') }}</textarea>
                         </div>
 
                         <div class="mb-3">

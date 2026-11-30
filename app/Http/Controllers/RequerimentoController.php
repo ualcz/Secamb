@@ -204,7 +204,15 @@ class RequerimentoController extends Controller
         }
 
         if ($requerimento->status !== Requerimento::STATUS_AGUARDANDO_COMPLEMENTACAO) {
-            abort(409, 'Este processo não está aguardando complementação.');
+            $mensagem = 'Este processo não está mais aguardando complementação. Atualize a página para consultar a situação atual.';
+
+            if ($request->expectsJson()) {
+                abort(409, $mensagem);
+            }
+
+            return redirect()
+                ->route('requerimentos.cidadao.visualizar', $requerimento)
+                ->with('erro', $mensagem);
         }
 
         $validated = $request->validate([

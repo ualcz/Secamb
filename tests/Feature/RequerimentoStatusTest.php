@@ -128,7 +128,8 @@ test('a process follows the configured status transitions', function () {
             'motivo_correcao' => 'Enviei o relatório solicitado.',
             'arquivos' => [UploadedFile::fake()->createWithContent('relatorio.pdf', 'Relatório ambiental')],
         ])
-        ->assertRedirect(route('requerimentos.cidadao.visualizar', $requerimento->id));
+        ->assertRedirect(route('requerimentos.cidadao.visualizar', $requerimento->id))
+        ->assertSessionHas('success');
 
     expect($requerimento->fresh()->status)->toBe(Requerimento::STATUS_EM_ANALISE)
         ->and($requerimento->fresh()->data_devolucao)->toBeNull()
@@ -586,5 +587,6 @@ test('an indeferido process is final and cannot be resubmitted as a correction',
             'motivo_correcao' => 'Solicito revisão.',
             'arquivos' => [UploadedFile::fake()->createWithContent('recurso.pdf', 'Recurso')],
         ])
-        ->assertStatus(409);
+        ->assertRedirect(route('requerimentos.cidadao.visualizar', $requerimento->id))
+        ->assertSessionHas('erro', 'Este processo não está mais aguardando complementação. Atualize a página para consultar a situação atual.');
 });

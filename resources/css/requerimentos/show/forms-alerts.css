@@ -109,3 +109,23 @@
     font-weight: 500;
 }
 
+.alert-erro {
+    margin-bottom: 1.25rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 7px;
+    color: #991b1b;
+    background: #fef2f2;
+    font-size: 0.875rem;
+}
+
+.alert-erro p {
+    margin: 0;
+}
+
+.alert-erro ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.25rem;
+}
+
