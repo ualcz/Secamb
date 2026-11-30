@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setor;
 use App\Models\AssuntoRequerimento;
+use App\Models\AjudaAcaoRequerimento;
 use App\Models\Requerimento;
 use App\Models\HistoricoRequerimento;
 use App\Services\DocumentoRequerimentoService;
@@ -140,7 +141,15 @@ class ResponsavelSetorController extends Controller
             ];
         })->all();
 
-        return view('setor.requerimentos.show', compact('setor', 'requerimento', 'setoresDestino', 'catalogoSetoresDestino'));
+        $ajudasAcoes = AjudaAcaoRequerimento::query()->get()->keyBy('chave');
+
+        return view('setor.requerimentos.show', compact(
+            'setor',
+            'requerimento',
+            'setoresDestino',
+            'catalogoSetoresDestino',
+            'ajudasAcoes'
+        ));
     }
 
     public function atualizarStatus(Request $request, Setor $setor, Requerimento $requerimento)
