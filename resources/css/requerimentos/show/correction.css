@@ -1,0 +1,66 @@
+/* =========================================================
+   ALERTA DE AÇÃO NECESSÁRIA (REENVIO DE DOCUMENTO)
+   ========================================================= */
+
+.alert-acao-necessaria {
+    background: #fff;
+    border: 1px solid #fef3c7;
+    }
+
+.alert-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #b45309;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #fde68a;
+}
+
+.alert-titulo {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #92400e;
+}
+
+.alert-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.form-correcao {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed #fde68a;
+}
+
+.form-correcao .info-label {
+    color: #92400e;
+}
+
+.file-input {
+    min-height: auto;
+    padding: 0.5rem;
+    background: #ffffff;
+}
+
+.btn-enviar-correcao {
+    background: #40b338;
+    border-color: #00aa14;
+    margin-top: 0.5rem;
+}
+
+.btn-enviar-correcao:hover {
+    background: #2830be;
+    border-color: #0d0a67;
+}
+
+@media (max-width: 650px) {
+    .btn-enviar-correcao {
+        width: 100%;
+    }
+}
+

@@ -1,0 +1,33 @@
+/* =========================================================
+   LAYOUT & CONTAINERS
+   ========================================================= */
+
+.detalhes-container {
+    width: min(1400px, 100% - 2rem);
+    margin: 0 auto 2rem;
+    display: grid;
+    grid-template-columns: minmax(460px, 1.45fr) minmax(0, 2fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.protocolo-info { min-width: 0; }
+.protocolo-info .card-painel:last-child { margin-bottom: 0; }
+
+.card-painel,
+.historico {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    padding: 1.5rem;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+}
+
+.card-painel { margin-bottom: 1.25rem; }
+

@@ -1,0 +1,272 @@
+/* =========================================================
+   ACCORDION INFO ALUNO
+   ========================================================= */
+
+.info-aluno-accordion {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.accordion-header {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.accordion-header::-webkit-details-marker {
+    display: none;
+}
+
+.accordion-titulo-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.accordion-header .card-titulo {
+    font-size: 1.1rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+.icone-seta {
+    color: #6b7280;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.info-aluno-accordion[open] .icone-seta {
+    transform: rotate(180deg);
+}
+
+.accordion-body {
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+    border-top: 1px dashed #e5e7eb;
+}
+
+.grid-complementar {
+    margin-bottom: 1rem;
+}
+
+.divisor-secao {
+    margin: 1.25rem 0;
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.subtitulo-secao {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 0.85rem 0;
+}
+
+.texto-vazio {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.empreendimento-vinculado {
+    margin-top: 1rem;
+    padding: 14px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.empreendimento-vinculado-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.empreendimento-vinculado-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1f2937;
+    font-size: 0.95rem;
+}
+
+.empreendimento-vinculado-titulo svg {
+    flex: 0 0 auto;
+}
+
+.empreendimento-vinculado-porte {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.empreendimento-vinculado-resumo {
+    display: grid;
+    gap: 4px;
+    color: #1f2937;
+}
+
+.empreendimento-vinculado-resumo > span {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.empreendimento-vinculado-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.empreendimento-detalhe-botao {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #1e3a8a;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.empreendimento-detalhe-botao:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.empreendimento-detalhe-botao:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.38);
+    outline-offset: 2px;
+}
+
+.empreendimento-detalhe-botao-principal {
+    border-color: #2563eb;
+    color: #fff;
+    background: #2563eb;
+}
+
+.empreendimento-detalhe-botao-principal:hover {
+    border-color: #1d4ed8;
+    color: #fff;
+    background: #1d4ed8;
+}
+
+.empreendimento-tecnico-contagem {
+    display: inline-grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0 5px;
+    border-radius: 999px;
+    color: #1e3a8a;
+    background: #dbeafe;
+    font-size: 0.75rem;
+}
+
+.acao-modal-detalhes {
+    width: min(900px, calc(100vw - 32px));
+}
+
+.empreendimento-vinculado-modal {
+    margin: 0;
+}
+
+.empreendimento-historico-ambiental {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #a7f3d0;
+    color: #065f46;
+    font-size: 0.825rem;
+}
+
+.empreendimento-historico-ambiental ul {
+    margin: 4px 0 0 16px;
+    padding: 0;
+}
+
+.empreendimento-pendencias {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #991b1b;
+    background: #fef2f2;
+    font-size: 0.85rem;
+}
+
+.empreendimento-pendencias p {
+    margin: 4px 0 0;
+}
+
+.acao-modal .tecnicos-responsaveis-lista {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.tecnicos-responsaveis-lista {
+    display: grid;
+    gap: 10px;
+    padding: 0 14px 14px;
+    border: 1px solid #e5e7eb;
+    border-top: 0;
+    border-radius: 0 0 7px 7px;
+    background: #f8fafc;
+}
+
+.tecnico-responsavel-card {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.tecnico-responsavel-card h3 {
+    margin: 0 0 10px;
+    color: #1f2937;
+    font-size: 0.92rem;
+}
+
+.tecnico-responsavel-dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+}
+
+@media (max-width: 650px) {
+    .accordion-header {
+        align-items: flex-start;
+    }
+
+    .empreendimento-vinculado {
+        padding: 12px;
+    }
+
+    .empreendimento-vinculado-cabecalho {
+        align-items: flex-start;
+    }
+
+    .empreendimento-vinculado-acoes {
+        flex-direction: column;
+    }
+
+    .empreendimento-detalhe-botao {
+        width: 100%;
+    }
+
+    .tecnico-responsavel-dados {
+        grid-template-columns: 1fr;
+    }
+}
+
