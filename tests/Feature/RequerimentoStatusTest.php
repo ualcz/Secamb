@@ -470,7 +470,14 @@ test('document attachment becomes available after protocolado enters analysis', 
 
     $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
-        ->assertDontSee('data-modal-target="modal-anexar-documento"', false);
+        ->assertDontSee('data-modal-target="modal-anexar-documento"', false)
+        ->assertSee('Iniciar análise')
+        ->assertSee('data-status-target="Em análise" aria-disabled="false"', false)
+        ->assertDontSee('data-status-target="Em análise técnica"', false)
+        ->assertSee('Anexar documento')
+        ->assertSee('aria-disabled="true"', false)
+        ->assertSee('disabled', false)
+        ->assertSee('data-ajuda-chave="status-em-analise"', false);
 
     $this->post(route('setor.requerimentos.anexarDocumento', [$setor->id, $requerimento->id]), [
         'arquivos' => [UploadedFile::fake()->createWithContent('parecer.pdf', 'Parecer')],
@@ -482,7 +489,12 @@ test('document attachment becomes available after protocolado enters analysis', 
 
     $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
-        ->assertSee('data-modal-target="modal-anexar-documento"', false);
+        ->assertSee('data-modal-target="modal-anexar-documento"', false)
+        ->assertSee('data-status-target="Em análise técnica" aria-disabled="false"', false)
+        ->assertSee('data-status-target="Aguardando complementação" aria-disabled="false"', false)
+        ->assertSee('Pedir documento')
+        ->assertDontSee('data-status-target="Análise concluída"', false)
+        ->assertSee('id="status" value="Em análise técnica"', false);
 
     expect($requerimento->fresh()->status)->toBe(Requerimento::STATUS_EM_ANALISE);
 });

@@ -7,8 +7,8 @@
     <div class="acao-modal-cabecalho">
         <div>
             <p class="acao-modal-etiqueta">Atendimento do processo</p>
-            <h3 id="titulo-modal-atender">Atender requerimento</h3>
-            <p>Atualize a etapa e registre documentos ou pareceres do setor.</p>
+            <h3 id="titulo-modal-atender">{{ $rotuloAcaoSelecionada }}</h3>
+            <p>Confirme a próxima etapa e registre uma descrição e/ou documento do setor.</p>
         </div>
         <button type="button" class="acao-modal-fechar" data-modal-close aria-label="Fechar modal">&times;</button>
     </div>
@@ -20,14 +20,13 @@
             @csrf
             @method('PATCH')
             <input type="hidden" name="acao" value="atualizar_status">
+            <input type="hidden" name="status" id="status" value="{{ $statusSelecionado }}" required>
 
             <div class="acao-modal-secao">
-                <label for="status" class="info-label">Novo status</label>
-                <select name="status" id="status" class="select-status" required onchange="toggleMensagemIndeferido()">
-                    @foreach($statusPossiveis as $status)
-                        <option value="{{ $status }}" {{ $statusSelecionado === $status ? 'selected' : '' }}>{{ $status }}</option>
-                    @endforeach
-                </select>
+                <span class="info-label">Novo status</span>
+                <div class="acao-status-destino" aria-live="polite">
+                    <strong id="status-destino">{{ $statusSelecionado }}</strong>
+                </div>
             </div>
 
             <div id="campo-mensagem" class="acao-modal-secao">
@@ -40,7 +39,7 @@
                     placeholder="Adicione uma observação se necessário."
                     {{ $statusExigeJustificativa ? 'required' : '' }}
                 >{{ old('observacao') }}</textarea>
-                <p class="acao-modal-ajuda">A observação só será registrada se preenchida. Informe o motivo nas solicitações de complementação, indeferimentos e encerramentos.</p>
+                <p class="acao-modal-ajuda">A descrição é opcional, exceto quando a etapa exige justificativa. Você também pode anexar um documento ou parecer.</p>
 
                 <div id="box-nome-documento" style="display: {{ $solicitaComplementacao ? 'block' : 'none' }};">
                     <label for="nome_documento_solicitado" class="info-label">Documento solicitado</label>
@@ -79,7 +78,7 @@
 
             <div class="acao-modal-rodape">
                 <button type="button" class="btn-modal-secundario" data-modal-close>Cancelar</button>
-                <button type="submit" class="btn-atualizar btn-atender">Registrar atendimento</button>
+                <button type="submit" class="btn-atualizar btn-atender">Salvar mudança</button>
             </div>
         </form>
     </div>

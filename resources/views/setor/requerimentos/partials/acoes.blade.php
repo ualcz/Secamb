@@ -14,6 +14,12 @@
         \App\Models\Requerimento::STATUS_INDEFERIDO,
         \App\Models\Requerimento::STATUS_ENCERRADO,
     ], true);
+    $ajudaStatusSelecionado = $statusSelecionado
+        ? $ajudasAcoes->get('status-' . \Illuminate\Support\Str::slug($statusSelecionado))
+        : null;
+    $rotuloAcaoSelecionada = $ajudaStatusSelecionado
+        ? $ajudaStatusSelecionado->titulo
+        : 'Atualizar status';
     $rotuloObservacao = match ($statusSelecionado) {
         \App\Models\Requerimento::STATUS_AGUARDANDO_COMPLEMENTACAO => 'Orientação para complementação',
         \App\Models\Requerimento::STATUS_INDEFERIDO => 'Justificativa do indeferimento',
@@ -25,68 +31,92 @@
 <section class="card-painel painel-acoes" aria-labelledby="titulo-acoes-requerimento">
     <h2 id="titulo-acoes-requerimento" class="painel-acoes-titulo">Ações do requerimento</h2>
 
-    <div class="acao-botoes">
-        @if(!$processoFinalizado && $requerimento->setor_retorno_id)
-            <div class="acao-botao-grupo">
-                <button type="button" class="acao-botao acao-botao-responder" data-modal-target="modal-responder-encaminhamento" aria-haspopup="dialog" aria-controls="modal-responder-encaminhamento">
-                    <span class="acao-botao-icone" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v1"/></svg>
-                    </span>
-                    <span class="acao-botao-texto">
-                        <strong>Responder</strong>
-                    </span>
-                    <span class="acao-botao-seta" aria-hidden="true">→</span>
-                </button>
-                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'responder-encaminhamento'])
-            </div>
-        @endif
-
+    <div class="acao-status-disponiveis">
+        <h3 class="acao-status-disponiveis-titulo">Ações disponíveis</h3>
         @if($statusPossiveis)
-            <div class="acao-botao-grupo">
-                <button type="button" class="acao-botao acao-botao-atender" data-modal-target="modal-atender" aria-haspopup="dialog" aria-controls="modal-atender">
-                    <span class="acao-botao-icone" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/><circle cx="12" cy="12" r="10"/></svg>
-                    </span>
-                    <span class="acao-botao-texto">
-                        <strong>Atender </strong>
-                    </span>
-                </button>
-                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'atender'])
+            <div class="acao-status-lista">
+                @foreach($statusPossiveis as $status)
+                    @php
+                        $chaveAjudaStatus = 'status-' . \Illuminate\Support\Str::slug($status);
+                        $rotuloAcao = $ajudasAcoes->get($chaveAjudaStatus)->titulo;
+                        $acaoCritica = in_array($status, [
+                            \App\Models\Requerimento::STATUS_INDEFERIDO,
+                            \App\Models\Requerimento::STATUS_ENCERRADO,
+                        ], true);
+                    @endphp
+                    <div class="acao-status-item">
+                        <button
+                            type="button"
+                            class="acao-botao acao-status-botao acao-botao-atender {{ $acaoCritica ? 'acao-botao-critico' : '' }}"
+                            data-status-label="{{ $rotuloAcao }}"
+                            data-status-target="{{ $status }}" aria-disabled="false"
+                            aria-label="{{ $rotuloAcao }}: {{ $status }}"
+                            data-modal-target="modal-atender"
+                            aria-haspopup="dialog"
+                            aria-controls="modal-atender"
+                        >
+                            <span class="acao-status-texto">{{ $rotuloAcao }}</span>
+                        </button>
+                        @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => $chaveAjudaStatus])
+                    </div>
+                @endforeach
             </div>
-        @endif
-
-        @if($podeAnexarDocumento)
-            <div class="acao-botao-grupo">
-                <button type="button" class="acao-botao acao-botao-atender" data-modal-target="modal-anexar-documento" aria-haspopup="dialog" aria-controls="modal-anexar-documento">
-                    <span class="acao-botao-icone" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.82-2.83l8.48-8.48"/></svg>
-                    </span>
-                    <span class="acao-botao-texto">
-                        <strong>Anexar documento</strong>
-                    </span>
-                </button>
-                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'anexar-documento'])
-            </div>
-        @endif
-
-        @if(!$processoFinalizado)
-            <div class="acao-botao-grupo">
-                <button type="button" class="acao-botao acao-botao-encaminhar" data-modal-target="modal-encaminhar" aria-haspopup="dialog" aria-controls="modal-encaminhar">
-                    <span class="acao-botao-icone" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-                    </span>
-                    <span class="acao-botao-texto">
-                        <strong>Encaminhar</strong>
-                    </span>
-                </button>
-                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'encaminhar'])
-            </div>
+        @else
+            <p class="acao-sem-transicao">Não há mudanças de status disponíveis nesta etapa.</p>
         @endif
     </div>
 
-    @if(!$statusPossiveis)
-        <p class="acao-sem-transicao">Este processo não possui transições de status disponíveis nesta etapa.</p>
-    @endif
+    <div class="acao-acoes-adicionais">
+        <h3 class="acao-acoes-adicionais-titulo">Outras ações</h3>
+        <div class="acao-botoes acao-botoes-adicionais">
+            @if(!$processoFinalizado && $requerimento->setor_retorno_id)
+                <div class="acao-botao-grupo">
+                    <button type="button" class="acao-botao acao-botao-auxiliar acao-botao-responder" data-modal-target="modal-responder-encaminhamento" aria-haspopup="dialog" aria-controls="modal-responder-encaminhamento">
+                        <span class="acao-botao-texto"><strong>Responder</strong></span>
+                    </button>
+                    @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'responder-encaminhamento'])
+                </div>
+            @endif
+
+            <div class="acao-botao-grupo">
+                <button
+                    type="button"
+                    class="acao-botao acao-botao-auxiliar acao-botao-atender"
+                    aria-disabled="{{ $podeAnexarDocumento ? 'false' : 'true' }}"
+                    @if($podeAnexarDocumento)
+                        data-modal-target="modal-anexar-documento"
+                        aria-haspopup="dialog"
+                        aria-controls="modal-anexar-documento"
+                    @else
+                        disabled
+                        title="Anexar documentos ficará disponível após o início da análise."
+                    @endif
+                >
+                    <span class="acao-botao-texto"><strong>Anexar documento</strong></span>
+                </button>
+                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'anexar-documento'])
+            </div>
+
+            <div class="acao-botao-grupo">
+                <button
+                    type="button"
+                    class="acao-botao acao-botao-auxiliar acao-botao-encaminhar"
+                    aria-disabled="{{ $processoFinalizado ? 'true' : 'false' }}"
+                    @if(!$processoFinalizado)
+                        data-modal-target="modal-encaminhar"
+                        aria-haspopup="dialog"
+                        aria-controls="modal-encaminhar"
+                    @else
+                        disabled
+                        title="Processos encerrados não podem ser encaminhados."
+                    @endif
+                >
+                    <span class="acao-botao-texto"><strong>Encaminhar</strong></span>
+                </button>
+                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'encaminhar'])
+            </div>
+        </div>
+    </div>
 
     @if(!$processoFinalizado && $requerimento->setor_retorno_id)
         @include('setor.requerimentos.partials.modals.responder-encaminhamento')

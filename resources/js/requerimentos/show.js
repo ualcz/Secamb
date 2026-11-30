@@ -142,6 +142,23 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', () => {
             const dialog = document.getElementById(button.dataset.modalTarget);
             if (dialog && !dialog.open) {
+                if (button.dataset.statusTarget) {
+                    const inputStatus = dialog.querySelector('#status');
+                    const statusDestino = dialog.querySelector('#status-destino');
+                    const titulo = dialog.querySelector('#titulo-modal-atender');
+
+                    if (inputStatus) {
+                        inputStatus.value = button.dataset.statusTarget;
+                    }
+                    if (statusDestino) {
+                        statusDestino.textContent = button.dataset.statusTarget;
+                    }
+                    if (titulo && button.dataset.statusLabel) {
+                        titulo.textContent = button.dataset.statusLabel;
+                    }
+                    toggleMensagemIndeferido();
+                }
+
                 dialog.showModal();
             }
         });

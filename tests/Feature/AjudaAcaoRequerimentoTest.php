@@ -45,7 +45,8 @@ test('action help descriptions are loaded from the database for every available 
         'objetoDoRequerimento' => 'Licença de Instalação',
         'status' => Requerimento::STATUS_EM_ANALISE,
     ]);
-    AjudaAcaoRequerimento::where('chave', 'atender')->update([
+    AjudaAcaoRequerimento::where('chave', 'status-em-analise-tecnica')->update([
+        'titulo' => 'Análise técnica personalizada',
         'descricao' => 'Descrição personalizada cadastrada no banco.',
     ]);
 
@@ -53,10 +54,13 @@ test('action help descriptions are loaded from the database for every available 
         ->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
         ->assertSee('data-ajuda-chave="responder-encaminhamento"', false)
-        ->assertSee('data-ajuda-chave="atender"', false)
+        ->assertSee('data-ajuda-chave="status-em-analise-tecnica"', false)
         ->assertSee('data-ajuda-chave="anexar-documento"', false)
         ->assertSee('data-ajuda-chave="encaminhar"', false)
+        ->assertSee('Análise técnica personalizada')
+        ->assertSee('data-ajuda-titulo="Pedir documento"', false)
         ->assertSee('data-ajuda-descricao="Descrição personalizada cadastrada no banco."', false);
 
-    expect(substr_count($response->getContent(), 'class="acao-botao-ajuda"'))->toBe(4);
+    expect(substr_count($response->getContent(), 'class="acao-botao-ajuda"'))
+        ->toBe(count($requerimento->proximosStatusPossiveis()) + 3);
 });
