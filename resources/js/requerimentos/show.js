@@ -196,6 +196,20 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    const modalAjuda = document.getElementById('modal-ajuda-acao');
+    if (modalAjuda) {
+        const tituloAjuda = modalAjuda.querySelector('#titulo-modal-ajuda-acao');
+        const descricaoAjuda = modalAjuda.querySelector('#descricao-modal-ajuda-acao');
+
+        document.querySelectorAll('[data-acao-ajuda]').forEach(button => {
+            button.addEventListener('click', () => {
+                tituloAjuda.textContent = button.dataset.ajudaTitulo;
+                descricaoAjuda.textContent = button.dataset.ajudaDescricao;
+                modalAjuda.showModal();
+            });
+        });
+    }
 });
 
 function toggleTimelineDetalhes(btn) {
