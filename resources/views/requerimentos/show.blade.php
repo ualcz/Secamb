@@ -142,71 +142,38 @@
             </div>
 
             @if($requerimento->empreendimento)
-                <div style="margin-top: 1rem; padding: 14px 18px; border-radius: 8px; border: 1px solid #bbf7d0; background-color: #f0fdf4;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <svg width="18" height="18" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
+                <div class="empreendimento-vinculado empreendimento-vinculado-usuario">
+                    <div class="empreendimento-vinculado-cabecalho">
+                        <div class="empreendimento-vinculado-titulo">
+                            <svg width="18" height="18" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                             </svg>
-                            <strong style="color: #065f46; font-size: 0.95rem;">Empreendimento Vinculado</strong>
+                            <strong>Empreendimento vinculado</strong>
                         </div>
                         @if($requerimento->empreendimento->porte)
-                            <span style="background: #059669; color: #fff; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">
-                                Porte: {{ $requerimento->empreendimento->porte }}
-                            </span>
+                            <span class="empreendimento-vinculado-porte">Porte: {{ $requerimento->empreendimento->porte }}</span>
                         @endif
                     </div>
-                    <div class="grid-2">
-                        <div class="info-grupo">
-                            <span class="info-label">Nome / Razão Social</span>
-                            <span class="info-valor" style="font-weight: 600; color: #0f172a;">{{ $requerimento->empreendimento->nome }}</span>
-                        </div>
-                        <div class="info-grupo">
-                            <span class="info-label">CNPJ</span>
-                            <span class="info-valor">{{ $requerimento->empreendimento->cnpj ?? 'Não informado' }}</span>
-                        </div>
-                        <div class="info-grupo">
-                            <span class="info-label">Atividade / Ramo</span>
-                            <span class="info-valor">{{ $requerimento->empreendimento->tipo_atividade ?? 'Não informada' }}</span>
-                        </div>
-                        <div class="info-grupo">
-                            <span class="info-label">Cód. Atividade / CNAE</span>
-                            <span class="info-valor">{{ $requerimento->empreendimento->cnae ?? 'Não informado' }}</span>
-                        </div>
-                        <div class="info-grupo">
-                            <span class="info-label">Fase Atual</span>
-                            <span class="info-valor">{{ $requerimento->empreendimento->fase_operacao ?? 'Não informada' }}</span>
-                        </div>
-                        <div class="info-grupo">
-                            <span class="info-label">Localização</span>
-                            <span class="info-valor">{{ $requerimento->empreendimento->endereco_completo ?: 'Seabra - BA' }}</span>
-                        </div>
+
+                    <div class="empreendimento-vinculado-resumo">
+                        <strong>{{ $requerimento->empreendimento->nome }}</strong>
+                        <span>CNPJ: {{ $requerimento->empreendimento->cnpj ?? 'Não informado' }}</span>
                     </div>
-                    @if($requerimento->caracterizacao_empreendimento)
-                        @include('requerimentos.partials.caracterizacao-resumo')
-                    @else
-                        <div class="grid-2">
-                            <div class="info-grupo">
-                                <span class="info-label">Bacia Hidrográfica</span>
-                                <span class="info-valor">{{ $requerimento->empreendimento->bacia_hidrografica ?? 'Não informada' }}</span>
-                            </div>
-                            <div class="info-grupo">
-                                <span class="info-label">Recurso Hídrico</span>
-                                <span class="info-valor">{{ $requerimento->empreendimento->recurso_hidrico ?? 'Não informado' }}</span>
-                            </div>
-                            <div class="info-grupo">
-                                <span class="info-label">Coordenadas (SIRGAS 2000)</span>
-                                <span class="info-valor">
-                                    Lat: {{ $requerimento->empreendimento->latitude ?? '—' }} | Long: {{ $requerimento->empreendimento->longitude ?? '—' }}
-                                </span>
-                            </div>
-                            <div class="info-grupo">
-                                <span class="info-label">Unidade de Conservação</span>
-                                <span class="info-valor">{{ $requerimento->empreendimento->unidade_conservacao ?? 'Não possui' }}</span>
-                            </div>
-                        </div>
-                    @endif
+
+                    <div class="empreendimento-vinculado-acoes">
+                        <button
+                            type="button"
+                            class="empreendimento-detalhe-botao empreendimento-detalhe-botao-principal"
+                            data-modal-target="modal-empreendimento"
+                            aria-haspopup="dialog"
+                            aria-controls="modal-empreendimento"
+                        >
+                            Ver informações e caracterização
+                        </button>
+                    </div>
                 </div>
+
+                @include('setor.requerimentos.partials.modals.empreendimento')
             @endif
 
             @if(session('success'))

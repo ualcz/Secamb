@@ -77,6 +77,25 @@
     background: #fff;
 }
 
+.empreendimento-vinculado-usuario {
+    margin-top: 0.75rem;
+    padding: 12px 14px;
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.empreendimento-vinculado-usuario .empreendimento-vinculado-cabecalho {
+    margin-bottom: 5px;
+}
+
+.empreendimento-vinculado-usuario .empreendimento-vinculado-resumo {
+    gap: 2px;
+}
+
+.empreendimento-vinculado-usuario .empreendimento-vinculado-resumo strong {
+    overflow-wrap: anywhere;
+}
+
 .empreendimento-vinculado-cabecalho {
     display: flex;
     align-items: center;
@@ -261,8 +280,48 @@
         flex-direction: column;
     }
 
+    .empreendimento-vinculado-usuario {
+        padding: 10px 11px;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-cabecalho {
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-titulo {
+        gap: 6px;
+        font-size: 0.82rem;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-titulo svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-porte {
+        padding: 2px 6px;
+        font-size: 0.68rem;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-resumo strong {
+        font-size: 0.86rem;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-resumo > span {
+        font-size: 0.73rem;
+    }
+
+    .empreendimento-vinculado-usuario .empreendimento-vinculado-acoes {
+        gap: 0;
+        margin-top: 8px;
+    }
+
     .empreendimento-detalhe-botao {
         width: 100%;
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 0.78rem;
     }
 
     .tecnico-responsavel-dados {
