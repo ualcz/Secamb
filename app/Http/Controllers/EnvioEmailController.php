@@ -11,6 +11,7 @@ use App\Models\RequerimentoRascunho;
 use App\Models\Setor;
 use App\Models\Usuario;
 use App\Services\DocumentoRequerimentoService;
+use App\Support\Auditoria;
 use App\Support\CaracterizacaoEmpreendimento;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,10 +30,11 @@ class EnvioEmailController extends Controller
     public function enviar(Request $request)
     {
         $validated = $request->validate([
-            'setor'                => 'nullable|string',
-            'setor_id'             => 'nullable',
-            'empreendimento_id'    => 'required|integer|exists:empreendimentos,id',
-            'objeto'               => 'nullable|string|max:255',
+            'setor'                  => 'nullable|string',
+            'setor_id'               => 'nullable',
+            'empreendimento_id'      => 'required|integer|exists:empreendimentos,id',
+            'requerimento_origem_id' => 'nullable|integer|exists:requerimentos,id',
+            'objeto'                 => 'nullable|string|max:255',
             'objetoDoRequerimento' => 'nullable|required_without_all:objeto,objeto_outro|string|max:255',
             'objeto_outro'         => 'nullable|string|max:255',
             'motivo'               => 'required|string|max:3000',
@@ -134,6 +136,46 @@ class EnvioEmailController extends Controller
             ? $request->input('motivo')
             : (!empty($request->input('mensagem')) ? $request->input('mensagem') : 'Solicitação de ' . $objeto);
 
+        // 4.1. Valida processo de origem (quando informado), bloqueia duplicidade ativa e exige licença prévia em atos derivados
+        $requerimentoOrigemId = $request->input('requerimento_origem_id');
+        if (!empty($requerimentoOrigemId)) {
+            $origemValida = Requerimento::whereKey($requerimentoOrigemId)
+                ->where('empreendimento_id', $empreendimento->id)
+                ->exists();
+            if (!$origemValida) {
+                throw ValidationException::withMessages([
+                    'requerimento_origem_id' => 'O processo anterior selecionado não pertence a este empreendimento.',
+                ]);
+            }
+        }
+
+        $duplicadoAtivo = Requerimento::where('empreendimento_id', $empreendimento->id)
+            ->where('objetoDoRequerimento', $objeto)
+            ->whereNotIn('status', Requerimento::STATUS_TERMINAIS)
+            ->first();
+
+        if ($duplicadoAtivo) {
+            throw ValidationException::withMessages([
+                'objetoDoRequerimento' => "Já existe um processo ativo (#{$duplicadoAtivo->numero_protocolo}) para este empreendimento com o mesmo objeto.",
+            ]);
+        }
+
+        if (
+            preg_match('/\b(RLO|LA|RC|TLA|PPV)\b|Renovação de Licença|Licença de Alteração|Revisão de Condicionantes|Transferência de Licença|Prorrogação de Prazo/i', $objeto)
+            && empty($requerimentoOrigemId)
+            && ($caracterizacao['licenca_anterior'] ?? null) !== 'sim'
+        ) {
+            $temLicencaNoSistema = Requerimento::where('empreendimento_id', $empreendimento->id)
+                ->whereIn('status', [Requerimento::STATUS_DEFERIDO, Requerimento::STATUS_LICENCA_EMITIDA])
+                ->exists();
+
+            if (!$temLicencaNoSistema) {
+                throw ValidationException::withMessages([
+                    'licenca_anterior' => 'Esta modalidade exige uma licença ambiental anterior registrada no sistema ou declarada na caracterização.',
+                ]);
+            }
+        }
+
         // 5. Valida documentos obrigatórios vinculados ao assunto
         $assunto = null;
         if (empty($request->input('objeto_outro'))) {
@@ -180,6 +222,7 @@ class EnvioEmailController extends Controller
                 'usuario_id'              => $titularEmpreendimento->id,
                 'protocolado_por_id'      => $cidadao->id,
                 'empreendimento_id'       => $request->input('empreendimento_id'),
+                'requerimento_origem_id'  => $requerimentoOrigemId ?: null,
                 'setor_id'                => $setor->id,
                 'assunto_requerimento_id' => $assunto?->id,
                 'objetoDoRequerimento'    => $objeto,
@@ -242,6 +285,13 @@ class EnvioEmailController extends Controller
             $setor->id,
             (string) $request->input('objetoDoRequerimento')
         );
+
+        Auditoria::registrar('Requerimento protocolado', $requerimento, [
+            'protocolo' => $requerimento->numero_protocolo,
+            'empreendimento_id' => $empreendimento->id,
+            'objeto' => $objeto,
+            'setor' => $setor->setor_sigla,
+        ], $cidadao);
 
         // Envia notificações por e-mail em segundo plano (defer), liberando a resposta HTTP imediata ao usuário
         \Illuminate\Support\defer(function () use ($requerimento, $titularEmpreendimento, $cidadao, $setor, $objeto) {

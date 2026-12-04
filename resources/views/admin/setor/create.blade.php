@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Novo Setor - SDP')
+@section('title', 'Novo Setor - SECAMB')
 @section('tag', 'Administração')
 
 @section('content')
@@ -130,7 +130,7 @@
                        id="setor_sigla"
                        name="setor_sigla"
                        value="{{ old('setor_sigla') }}"
-                       placeholder="Ex: CORES"
+                       placeholder="Ex: SECAMB"
                        required>
             </div>
 
@@ -141,7 +141,7 @@
                        id="setor_nome"
                        name="setor_nome"
                        value="{{ old('setor_nome') }}"
-                       placeholder="Ex: Coordenação de Registros Escolares"
+                       placeholder="Ex: Secretaria Municipal de Meio Ambiente"
                        required>
             </div>
 
@@ -152,7 +152,7 @@
                        id="titulo"
                        name="titulo"
                        value="{{ old('titulo') }}"
-                       placeholder="Ex: Requerimento - Registro Escolar (CORES)"
+                       placeholder="Ex: Requerimento de Licenciamento Ambiental"
                        required>
             </div>
 
@@ -163,7 +163,7 @@
                        id="email"
                        name="email"
                        value="{{ old('email') }}"
-                       placeholder="setor@ifba.edu.br">
+                       placeholder="meioambiente@seabra.ba.gov.br">
             </div>
 
             {{-- Responsáveis pelo Setor --}}
@@ -190,7 +190,7 @@
                         <label class="usuario-item" style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='transparent'">
                             <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" {{ $checked ? 'checked' : '' }} style="width: 16px; height: 16px; accent-color: #2563eb;">
                             <span style="font-size: 0.875rem; color: #1e293b;" class="usuario-texto">
-                                <strong>{{ $usuario->nome }}</strong> <span style="color: #64748b;">({{ $usuario->matricula ?? $usuario->email }})</span>
+                                <strong>{{ $usuario->nome }}</strong> <span style="color: #64748b;">({{ $usuario->email }})</span>
                             </span>
                         </label>
                     @endforeach

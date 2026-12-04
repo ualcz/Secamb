@@ -43,6 +43,8 @@ class RegisterController extends Controller
             'email'         => 'required|email|max:255|unique:usuarios,email',
             'endereco'      => 'required|string|max:255',
             'bairro'        => 'required|string|max:100',
+            'cidade'        => 'nullable|string|max:100',
+            'estado'        => 'nullable|string|max:2',
             'cep'           => 'required|string|max:20',
             'password'      => 'required|string|min:6|confirmed',
         ];
@@ -95,8 +97,8 @@ class RegisterController extends Controller
                 'usuario_id' => $usuario->id,
                 'rua'        => $validated['endereco'],
                 'bairro'     => $validated['bairro'],
-                'cidade'     => 'Seabra',
-                'estado'     => 'BA',
+                'cidade'     => !empty($validated['cidade']) ? trim($validated['cidade']) : 'Seabra',
+                'estado'     => !empty($validated['estado']) ? strtoupper(trim($validated['estado'])) : 'BA',
                 'cep'        => $validated['cep'],
             ]);
         });

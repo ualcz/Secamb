@@ -14,25 +14,25 @@
             {{-- Sigla do Setor --}}
             <div class="form-group col-span-3">
                 <label for="setor_sigla">Sigla do Setor:*</label>
-                <input type="text" id="setor_sigla" name="setor_sigla" value="{{ old('setor_sigla', $modelo->setor_sigla) }}" placeholder="Ex: CORES" required>
+                <input type="text" id="setor_sigla" name="setor_sigla" value="{{ old('setor_sigla', $modelo->setor_sigla) }}" placeholder="Ex: SECAMB" required>
             </div>
 
             {{-- Nome Completo do Setor --}}
             <div class="form-group col-span-9">
                 <label for="setor_nome">Nome Completo do Setor:*</label>
-                <input type="text" id="setor_nome" name="setor_nome" value="{{ old('setor_nome', $modelo->setor_nome) }}" placeholder="Ex: Coordenação de Registros Escolares" required>
+                <input type="text" id="setor_nome" name="setor_nome" value="{{ old('setor_nome', $modelo->setor_nome) }}" placeholder="Ex: Secretaria Municipal de Meio Ambiente" required>
             </div>
 
             {{-- Título do Formulário --}}
             <div class="form-group col-span-12">
                 <label for="titulo">Título do Formulário:*</label>
-                <input type="text" id="titulo" name="titulo" value="{{ old('titulo', $modelo->titulo) }}" placeholder="Ex: Requerimento - Registro Escolar (CORES)" required>
+                <input type="text" id="titulo" name="titulo" value="{{ old('titulo', $modelo->titulo) }}" placeholder="Ex: Requerimento de Licenciamento Ambiental" required>
             </div>
 
             {{-- E-mail de Recebimento --}}
             <div class="form-group col-span-12">
                 <label for="email">E-mail Oficial do Setor:*</label>
-                <input type="email" id="email" name="email" value="{{ old('email', $modelo->email) }}" placeholder="protocolos.seabra@ifba.edu.br">
+                <input type="email" id="email" name="email" value="{{ old('email', $modelo->email) }}" placeholder="meioambiente@seabra.ba.gov.br">
             </div>
 
            @if(auth()->user()->role === 'admin')
@@ -60,7 +60,7 @@
                         <label class="usuario-item" style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='transparent'">
                             <input type="checkbox" name="responsaveis[]" value="{{ $usuario->id }}" {{ $checked ? 'checked' : '' }} style="width: 16px; height: 16px; accent-color: #2563eb;">
                             <span style="font-size: 0.875rem; color: #1e293b;" class="usuario-texto">
-                                <strong>{{ $usuario->nome }}</strong> <span style="color: #64748b;">({{ $usuario->matricula ?? $usuario->email }})</span>
+                                <strong>{{ $usuario->nome }}</strong> <span style="color: #64748b;">({{ $usuario->email }})</span>
                             </span>
                         </label>
                     @endforeach

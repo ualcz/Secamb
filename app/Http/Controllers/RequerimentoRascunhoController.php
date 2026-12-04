@@ -27,6 +27,7 @@ class RequerimentoRascunhoController extends Controller
         'estado',
         'cep',
         'empreendimento_id',
+        'requerimento_origem_id',
         'bacia_hidrografica',
         'recurso_hidrico',
         'latitude',
@@ -255,21 +256,6 @@ class RequerimentoRascunhoController extends Controller
         $modelos = Setor::obterSetoresFormatados();
         $modelo = $modelos[$setorId] ?? null;
         abort_unless($modelo, 404);
-
-        $matricula = strtoupper((string) ($usuario->matricula ?? ''));
-        $sufixoMatricula = substr($matricula, 5);
-        $coordenacaoPermitida = str_starts_with($sufixoMatricula, '18')
-            ? 'COINF'
-            : (str_starts_with($sufixoMatricula, 'SEAADS')
-                ? 'COADS'
-                : (str_starts_with($sufixoMatricula, '28') ? 'COMAM' : 'COCIE'));
-        $coordenacoesRestritas = ['COINF', 'COADS', 'COMAM', 'COCIE'];
-
-        abort_if(
-            in_array(strtoupper($modelo['setor_sigla'] ?? ''), $coordenacoesRestritas, true)
-                && strtoupper($modelo['setor_sigla']) !== $coordenacaoPermitida,
-            404
-        );
 
         return Setor::findOrFail($setorId);
     }

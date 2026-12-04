@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DocumentoRequerimento;
 use App\Services\DocumentoPreviewService;
+use App\Support\Auditoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -76,6 +77,11 @@ class DocumentoRequerimentoController extends Controller
         if (!Storage::disk('local')->exists($documento->caminho)) {
             abort(404, 'O arquivo solicitado não foi encontrado no servidor.');
         }
+
+        Auditoria::registrar('Download de documento do processo', $documento->requerimento, [
+            'documento_id' => $documento->id,
+            'nome_original' => $documento->nome_original,
+        ]);
 
         return Storage::disk('local')->download($documento->caminho, $documento->nome_original);
     }

@@ -11,19 +11,28 @@ class AdminConsultaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Requerimento::with(['usuario', 'assunto.setor']);
+        $query = Requerimento::with(['usuario', 'empreendimento', 'assunto.setor']);
 
-        // 1. Filtro por Aluno (Nome ou Matrícula)
-        if ($request->filled('aluno')) {
-            $aluno = trim($request->input('aluno'));
-            $query->whereHas('usuario', function ($q) use ($aluno) {
-                $q->where('nome', 'LIKE', "%{$aluno}%")
-                  ->orWhere('matricula', 'LIKE', "%{$aluno}%");
+        // 1. Filtro por Solicitante, CPF/CNPJ ou Protocolo
+        $solicitante = trim((string) ($request->input('solicitante') ?: $request->input('aluno')));
+        if ($solicitante !== '') {
+            $query->where(function ($q) use ($solicitante) {
+                $q->where('numero_protocolo', 'LIKE', "%{$solicitante}%")
+                  ->orWhereHas('usuario', function ($uq) use ($solicitante) {
+                      $uq->where('nome', 'LIKE', "%{$solicitante}%")
+                         ->orWhere('cpf', 'LIKE', "%{$solicitante}%")
+                         ->orWhere('cnpj', 'LIKE', "%{$solicitante}%")
+                         ->orWhere('email', 'LIKE', "%{$solicitante}%");
+                  })
+                  ->orWhereHas('empreendimento', function ($eq) use ($solicitante) {
+                      $eq->where('nome', 'LIKE', "%{$solicitante}%")
+                         ->orWhere('cnpj', 'LIKE', "%{$solicitante}%");
+                  });
             });
         }
 
         // 2. Filtro por Tipo de Pessoa (Pessoa Física ou Pessoa Jurídica)
-        $tipoPessoa = $request->input('turma') ?: $request->input('tipo_pessoa');
+        $tipoPessoa = $request->input('tipo_pessoa') ?: $request->input('turma');
         if (!empty($tipoPessoa)) {
             $query->whereHas('usuario', function ($q) use ($tipoPessoa) {
                 $q->where('tipo_registro', $tipoPessoa);

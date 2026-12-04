@@ -6,6 +6,7 @@ use App\Models\Endereco;
 use App\Models\Usuario;
 use App\Rules\CnpjValido;
 use App\Rules\CpfValido;
+use App\Support\Auditoria;
 use App\Support\DocumentoHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,8 +73,11 @@ class PerfilController extends Controller
                 ->withErrors(['geral' => 'Os dados cadastrais de administradores não podem ser alterados por este formulário.']);
         }
 
-        $isCidadao    = $usuario->isCidadao();
-        $tipoRegistro = $request->input('tipo_registro', $usuario->tipo_registro ?? 'fisica');
+        $isCidadao         = $usuario->isCidadao();
+        $documentoBloqueado = $usuario->documentoBloqueadoParaEdicao();
+        $tipoRegistro      = $documentoBloqueado
+            ? ($usuario->tipo_registro ?? 'fisica')
+            : $request->input('tipo_registro', $usuario->tipo_registro ?? 'fisica');
 
         if ($tipoRegistro === 'juridica' && $request->filled('cnpj')) {
             $request->merge([
@@ -83,6 +87,24 @@ class PerfilController extends Controller
             $request->merge([
                 'cpf' => DocumentoHelper::formatarCpf($request->input('cpf')),
             ]);
+        }
+
+        if ($documentoBloqueado) {
+            $tipoEnviado = $request->input('tipo_registro');
+            $cpfEnviado = $request->input('cpf');
+            $cnpjEnviado = $request->input('cnpj');
+            $razaoEnviada = $request->input('razao_social');
+
+            if (
+                ($tipoEnviado && $tipoEnviado !== $usuario->tipo_registro)
+                || ($usuario->isPessoaFisica() && $cpfEnviado && $cpfEnviado !== $usuario->cpf)
+                || ($usuario->isPessoaJuridica() && $cnpjEnviado && $cnpjEnviado !== $usuario->cnpj)
+                || ($usuario->isPessoaJuridica() && $razaoEnviada && $razaoEnviada !== $usuario->razao_social)
+            ) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['geral' => 'CPF, CNPJ, Razão Social e Tipo de Cadastro não podem ser alterados após o vínculo com empreendimentos ou processos protocolados.']);
+            }
         }
 
         $rules = [
@@ -143,25 +165,33 @@ class PerfilController extends Controller
 
         $validated = $request->validate($rules, $messages);
 
-        DB::transaction(function () use ($usuario, $validated, $tipoRegistro, $isCidadao, $request) {
+        DB::transaction(function () use ($usuario, $validated, $tipoRegistro, $isCidadao, $documentoBloqueado, $request) {
             $updateData = [
                 'email'   => $validated['email'],
                 'celular' => $validated['celular'] ?? null,
             ];
 
             if ($isCidadao) {
-                $updateData['tipo_registro'] = $tipoRegistro;
-
-                if ($tipoRegistro === 'juridica') {
-                    $updateData['razao_social'] = $validated['razao_social'];
-                    $updateData['nome']         = !empty($validated['nome']) ? $validated['nome'] : $validated['razao_social'];
-                    $updateData['cnpj']         = $validated['cnpj'];
-                    $updateData['cpf']          = null;
+                if ($documentoBloqueado) {
+                    if ($usuario->isPessoaJuridica() && !empty($validated['nome'])) {
+                        $updateData['nome'] = $validated['nome'];
+                    } elseif ($usuario->isPessoaFisica()) {
+                        $updateData['nome'] = $validated['nome'];
+                    }
                 } else {
-                    $updateData['nome']         = $validated['nome'];
-                    $updateData['cpf']          = $validated['cpf'];
-                    $updateData['razao_social'] = null;
-                    $updateData['cnpj']         = null;
+                    $updateData['tipo_registro'] = $tipoRegistro;
+
+                    if ($tipoRegistro === 'juridica') {
+                        $updateData['razao_social'] = $validated['razao_social'];
+                        $updateData['nome']         = !empty($validated['nome']) ? $validated['nome'] : $validated['razao_social'];
+                        $updateData['cnpj']         = $validated['cnpj'];
+                        $updateData['cpf']          = null;
+                    } else {
+                        $updateData['nome']         = $validated['nome'];
+                        $updateData['cpf']          = $validated['cpf'];
+                        $updateData['razao_social'] = null;
+                        $updateData['cnpj']         = null;
+                    }
                 }
             } else {
                 $updateData['nome'] = $validated['nome'];
@@ -188,6 +218,10 @@ class PerfilController extends Controller
                 );
             }
         });
+
+        Auditoria::registrar('Dados cadastrais do perfil atualizados', $usuario, [
+            'documento_bloqueado' => $documentoBloqueado,
+        ]);
 
         return redirect()->route('perfil.index')->with('success', 'Dados cadastrais atualizados com sucesso!');
     }
@@ -261,6 +295,8 @@ class PerfilController extends Controller
             'celular'       => 'nullable|string|max:30',
             'rua'           => 'required|string|max:255',
             'bairro'        => 'required|string|max:100',
+            'cidade'        => 'nullable|string|max:100',
+            'estado'        => 'nullable|string|max:2',
             'cep'           => 'required|string|max:20',
         ];
 
@@ -327,8 +363,8 @@ class PerfilController extends Controller
                 [
                     'rua'    => $validated['rua'],
                     'bairro' => $validated['bairro'],
-                    'cidade' => $request->cidade ?: 'Seabra',
-                    'estado' => $request->estado ?: 'BA',
+                    'cidade' => !empty($request->cidade) ? trim((string) $request->cidade) : 'Seabra',
+                    'estado' => !empty($request->estado) ? strtoupper(trim((string) $request->estado)) : 'BA',
                     'cep'    => $validated['cep'],
                 ]
             );

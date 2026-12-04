@@ -6,6 +6,7 @@ use App\Models\AssuntoRequerimento;
 use App\Models\DocumentoAssunto;
 use App\Models\Setor;
 use App\Models\Usuario;
+use App\Support\Auditoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,7 @@ class AdminSetorController extends Controller
         $usuario = request()->user();
 
         if ($usuario?->role !== 'admin' && !$usuario?->ehResponsavelDoSetor($setorId)) {
-            abort(403, 'VocÃª nÃ£o possui permissÃ£o para editar este setor.');
+            abort(403, 'Você não possui permissão para editar este setor.');
         }
     }
 
@@ -73,6 +74,8 @@ class AdminSetorController extends Controller
             $setor->responsaveis()->sync($request->input('responsaveis'));
         }
 
+        Auditoria::registrar('Setor criado', $setor, ['sigla' => $setor->setor_sigla]);
+
         return redirect()->route('admin.setores.edit', $setor->id)
             ->with('success', 'Setor criado com sucesso!');
     }
@@ -93,17 +96,21 @@ class AdminSetorController extends Controller
         return view('admin.setor.edit', compact('setor', 'modelo', 'usuarios'));
     }
 
-    public function reordenarAssuntos($id, $direcao){
+    public function reordenarAssuntos($id, $direcao)
+    {
         $itemAtual = AssuntoRequerimento::findOrFail($id);
+        $this->autorizarSetor((int) $itemAtual->setor_id);
 
         if ($direcao === 'up') {
-            $itemVizinho = AssuntoRequerimento::where('ordem', '<', $itemAtual->ordem)
-            ->orderBy('ordem', 'desc')
-            ->first();
-         } else {
-            $itemVizinho = AssuntoRequerimento::where('ordem', '>', $itemAtual->ordem)
-            ->orderBy('ordem', 'asc')
-            ->first();
+            $itemVizinho = AssuntoRequerimento::where('setor_id', $itemAtual->setor_id)
+                ->where('ordem', '<', $itemAtual->ordem)
+                ->orderBy('ordem', 'desc')
+                ->first();
+        } else {
+            $itemVizinho = AssuntoRequerimento::where('setor_id', $itemAtual->setor_id)
+                ->where('ordem', '>', $itemAtual->ordem)
+                ->orderBy('ordem', 'asc')
+                ->first();
         }
         if ($itemVizinho) {
             $posicaoAtual = $itemAtual->ordem;
@@ -149,6 +156,8 @@ class AdminSetorController extends Controller
             $setor->responsaveis()->sync($request->input('responsaveis', []));
         }
 
+        Auditoria::registrar('Configurações do setor atualizadas', $setor, ['sigla' => $setor->setor_sigla]);
+
         return redirect()->route('admin.setores.edit', $setor->id)
             ->with('success', 'Setor atualizado com sucesso!');
     }
@@ -180,17 +189,17 @@ class AdminSetorController extends Controller
             'documentos.*.link_modelo' => 'nullable|url:http,https|max:2048',
             'documentos.*.obrigatorio' => 'nullable',
         ], [
-            'required'      => 'O campo :attribute Ã© obrigatÃ³rio.',
-            'required_with' => 'O nome do documento Ã© obrigatÃ³rio ao preencher seus detalhes.',
+            'required'      => 'O campo :attribute é obrigatório.',
+            'required_with' => 'O nome do documento é obrigatório ao preencher seus detalhes.',
             'string'        => 'O campo :attribute deve ser um texto.',
-            'max'           => 'O campo :attribute nÃ£o pode ter mais que :max caracteres.',
-            'integer'       => 'O campo :attribute deve ser um nÃºmero inteiro.',
+            'max'           => 'O campo :attribute não pode ter mais que :max caracteres.',
+            'integer'       => 'O campo :attribute deve ser um número inteiro.',
         ], [
-            'descricao'                => 'DescriÃ§Ã£o do Assunto',
-            'observacao'               => 'ObservaÃ§Ã£o',
+            'descricao'                => 'Descrição do Assunto',
+            'observacao'               => 'Observação',
             'ordem'                    => 'Ordem',
             'documentos.*.nome'        => 'Nome do Documento',
-            'documentos.*.descricao'   => 'DescriÃ§Ã£o do Documento',
+            'documentos.*.descricao'   => 'Descrição do Documento',
         ]);
 
         $maxOrdem = $setor->assuntos()->max('ordem') ?? 0;
@@ -304,7 +313,7 @@ class AdminSetorController extends Controller
         });
 
         return redirect()->route('admin.setores.edit', $assunto->setor_id)
-            ->with('success', 'Requerimento e alteraÃ§Ãµes salvas com sucesso!');
+            ->with('success', 'Requerimento e alterações salvas com sucesso!');
     }
 
     public function destroyAssunto($assuntoId)

@@ -134,14 +134,40 @@
             </colgroup>
             <tr>
                 <td>
-                    <span class="rotulo">Nome</span>
+                    <span class="rotulo">Nome / Razão Social</span>
                     <span class="valor">{{ $aluno->nome }}</span>
                 </td>
                 <td>
-                    <span class="rotulo">CPF</span>
-                    <span class="valor">{{ $aluno->cpf ?? '—' }}</span>
+                    <span class="rotulo">{{ $aluno->isPessoaJuridica() ? 'CNPJ' : 'CPF' }}</span>
+                    <span class="valor">{{ $aluno->documento_identificacao ?? $aluno->cpf ?? '—' }}</span>
                 </td>
             </tr>
+            <tr>
+                <td>
+                    <span class="rotulo">E-mail</span>
+                    <span class="valor">{{ $aluno->email ?? '—' }}</span>
+                </td>
+                <td>
+                    <span class="rotulo">Celular / WhatsApp</span>
+                    <span class="valor">{{ $aluno->celular ?? '—' }}</span>
+                </td>
+            </tr>
+            @if($endereco)
+                <tr>
+                    <td colspan="2">
+                        <span class="rotulo">Endereço</span>
+                        <span class="valor">
+                            {{ collect([
+                                $endereco->rua,
+                                $endereco->numero ? 'nº ' . $endereco->numero : null,
+                                $endereco->bairro,
+                                $cidadeUf,
+                                $endereco->cep ? 'CEP ' . $endereco->cep : null,
+                            ])->filter()->implode(', ') }}
+                        </span>
+                    </td>
+                </tr>
+            @endif
             @if($requerimento?->protocoladoPor && $requerimento->protocoladoPor->id !== $aluno->id)
                 <tr>
                     <td colspan="2">
@@ -388,7 +414,11 @@
     <div class="rodape">
         Prefeitura Municipal de Seabra – Estado da Bahia &nbsp;|&nbsp; {{ $setorNomeOficial }}
         @if($emailSetor) &nbsp;|&nbsp; {{ $emailSetor }} @endif
-        &nbsp;|&nbsp; Protocolo Nº {{ $numeroProtocolo ?: '_______________' }} &nbsp;|&nbsp; Emitido em {{ date('d/m/Y H:i') }}
+        &nbsp;|&nbsp; Protocolo Nº {{ $numeroProtocolo ?: '_______________' }}
+        @if($requerimento?->codigo_verificacao)
+            &nbsp;|&nbsp; Código Verificador: {{ $requerimento->codigo_verificacao }} ({{ route('autenticidade.validar', ['codigo' => $requerimento->codigo_verificacao]) }})
+        @endif
+        &nbsp;|&nbsp; Emitido em {{ date('d/m/Y H:i') }}
     </div>
 
 </body>

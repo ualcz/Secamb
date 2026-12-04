@@ -7,7 +7,9 @@ use App\Models\RequerimentoRascunho;
 use Illuminate\Http\Request;
 use App\Models\Setor;
 use App\Services\DocumentoRequerimentoService;
+use App\Support\Auditoria;
 use App\Support\CaracterizacaoEmpreendimento;
+use Illuminate\Support\Facades\DB;
 
 class RequerimentoController extends Controller
 {
@@ -15,41 +17,7 @@ class RequerimentoController extends Controller
     {
         $modelos = Setor::obterSetoresFormatados();
 
-        $matricula = strtoupper($request->user()->matricula ?? '');
-        $coordenacaoPermitida = null;
-
-        // Remove os 5 primeiros caracteres (4 dígitos do ano + 1 do período)
-        // Exemplo: '20211180001' vira '180001'
-        $sufixoMatricula = substr($matricula, 5);
-
-        // Identifica o setor com base no início do código do curso
-        if (str_starts_with($sufixoMatricula, '18')) {
-            $coordenacaoPermitida = 'COINF';
-        } elseif (str_starts_with($sufixoMatricula, 'SEAADS')) {
-            $coordenacaoPermitida = 'COADS';
-        } elseif (str_starts_with($sufixoMatricula, '28')) {
-            $coordenacaoPermitida = 'COMAM';
-        } else {
-            $coordenacaoPermitida = 'COCIE';
-        }
-
-        // Siglas de todas as coordenações que dependem do curso do aluno
-        $coordenacoesRestritas = ['COINF', 'COADS', 'COMAM', 'COCIE'];
-
-        // 1. Filtra a lista de modelos
-        $modelos = array_filter($modelos, function ($mod) use ($coordenacaoPermitida, $coordenacoesRestritas) {
-            $sigla = strtoupper($mod['setor_sigla'] ?? '');
-
-            // Se o setor for uma coordenação de curso, só mantém se for a do aluno
-            if (in_array($sigla, $coordenacoesRestritas)) {
-                return $sigla === $coordenacaoPermitida;
-            }
-
-            // Outros setores (ex: Biblioteca, SRA, DAE) aparecem normalmente
-            return true;
-        });
-
-        // 2. Define o setor selecionado via query string (?setor=...)
+        // Define o setor selecionado via query string (?setor=...)
         $setorParam = $request->query('setor', $request->query('modelo'));
         $modeloAtivo = null;
 
@@ -66,7 +34,7 @@ class RequerimentoController extends Controller
             }
         }
 
-        // 3. Se o setor selecionado for inválido/indisponível para o aluno, pega o primeiro da lista filtrada
+        // Se o setor selecionado não estiver disponível, usa o primeiro setor público ativo
         if (!$modeloAtivo) {
             $modeloAtivo = !empty($modelos) ? reset($modelos) : null;
         }
@@ -74,13 +42,21 @@ class RequerimentoController extends Controller
         $modeloChave = $modeloAtivo['id'] ?? null;
         $setorDestino = [
             'nome' => $modeloAtivo['setor_nome'] ?? 'Setor Responsável',
-            'email' => $modeloAtivo['email'] ?? 'protocolos.seabra@ifba.edu.br',
+            'email' => $modeloAtivo['email'] ?? 'meioambiente@seabra.ba.gov.br',
         ];
 
         // Carrega os empreendimentos do usuário para vincular à solicitação
         $empreendimentos = $request->user()->todosEmpreendimentos()
             ->with('criador:id,nome,email,cpf,cnpj,celular,tipo_registro')
             ->get();
+        $processosAnteriores = Requerimento::query()
+            ->whereIn('empreendimento_id', $empreendimentos->pluck('id'))
+            ->whereIn('status', [
+                Requerimento::STATUS_DEFERIDO,
+                Requerimento::STATUS_LICENCA_EMITIDA,
+            ])
+            ->latest()
+            ->get(['id', 'empreendimento_id', 'numero_protocolo', 'objetoDoRequerimento', 'licenca_numero', 'licenca_validade']);
         $empreendimentoSelecionadoId = $request->query('empreendimento_id');
         $objetosValidos = array_values($modeloAtivo['objetos'] ?? []);
         $objetoSelecionado = $request->query('objeto');
@@ -102,6 +78,7 @@ class RequerimentoController extends Controller
             'modeloAtivo',
             'setorDestino',
             'empreendimentos',
+            'processosAnteriores',
             'empreendimentoSelecionadoId',
             'objetosComRascunho',
             'objetoSelecionado'
@@ -156,7 +133,15 @@ class RequerimentoController extends Controller
         if ((int) $donoId !== (int) auth()->id() && !auth()->user()->podeAcompanharRequerimento($requerimento)) {
             abort(403, 'Acesso não autorizado.');
         }
-        $requerimento->load(['usuario.endereco', 'assunto', 'historicos.usuario', 'historicos.setor', 'historicos.documentos', 'empreendimento']);
+
+        if ($requerimento->registrarCienciaComplementacao()) {
+            Auditoria::registrar('Ciência eletrônica de complementação registrada', $requerimento);
+        }
+        if ($requerimento->registrarCienciaIndeferimento()) {
+            Auditoria::registrar('Ciência eletrônica de decisão registrada', $requerimento);
+        }
+
+        $requerimento->load(['usuario.endereco', 'assunto', 'historicos.usuario', 'historicos.setor', 'historicos.documentos', 'empreendimento', 'requerimentoOrigem']);
         return view('requerimentos.show', compact('requerimento'));
     }
 
@@ -192,9 +177,79 @@ class RequerimentoController extends Controller
             'caracterizacao_empreendimento' => CaracterizacaoEmpreendimento::persistir($validated),
         ]);
 
+        Auditoria::registrar('Caracterização ambiental da solicitação atualizada', $requerimento);
+
         return redirect()
             ->route('admin.historico', $requerimento)
             ->with('success', 'Caracterização da solicitação atualizada.');
+    }
+
+    public function protocolarRecurso(Request $request, Requerimento $requerimento)
+    {
+        if (!auth()->user()->podeAcompanharRequerimento($requerimento)) {
+            abort(403, 'Acesso não autorizado.');
+        }
+
+        if (!$requerimento->podeProtocolarRecurso()) {
+            $mensagem = 'O prazo para recurso administrativo encerrou ou este processo não admite recurso nesta etapa.';
+            if ($request->expectsJson()) {
+                abort(409, $mensagem);
+            }
+
+            return redirect()
+                ->route('requerimentos.cidadao.visualizar', $requerimento)
+                ->with('erro', $mensagem);
+        }
+
+        $validated = $request->validate([
+            'fundamentacao_recurso' => 'required|string|max:5000',
+            'arquivos' => 'nullable|array|max:10',
+            'arquivos.*' => 'file|max:51200',
+        ], [
+            'fundamentacao_recurso.required' => 'Informe as razões do recurso administrativo.',
+        ]);
+
+        $novoHistorico = DB::transaction(function () use ($requerimento, $validated) {
+            $atual = Requerimento::query()->lockForUpdate()->findOrFail($requerimento->id);
+            if (!$atual->podeProtocolarRecurso()) {
+                abort(409, 'Este processo não admite mais o protocolo de recurso.');
+            }
+
+            $atual->update([
+                'status' => Requerimento::STATUS_EM_RECURSO,
+                'recurso_enviado_em' => now(),
+            ]);
+
+            return \App\Models\HistoricoRequerimento::create([
+                'requerimento_id' => $atual->id,
+                'user_id' => auth()->id() ?? $atual->usuario_id,
+                'status' => Requerimento::STATUS_EM_RECURSO,
+                'observacao' => "[Recurso Administrativo]\n" . trim($validated['fundamentacao_recurso']),
+            ]);
+        });
+
+        $arquivos = $request->file('arquivos', []);
+        if (!empty($arquivos)) {
+            app(DocumentoRequerimentoService::class)->salvarArquivos(
+                requerimento: $requerimento,
+                historico: $novoHistorico,
+                arquivos: is_array($arquivos) ? $arquivos : [$arquivos],
+                usuario: auth()->user(),
+                titulo: 'Peça de Recurso Administrativo'
+            );
+        }
+
+        $requerimento->notificarPartes(
+            mensagem: $validated['fundamentacao_recurso'],
+            remetente: 'cidadao',
+            arquivos: is_array($arquivos) ? $arquivos : [$arquivos]
+        );
+
+        Auditoria::registrar('Recurso administrativo protocolado', $requerimento);
+
+        return redirect()
+            ->route('requerimentos.cidadao.visualizar', $requerimento)
+            ->with('success', 'Recurso administrativo protocolado e encaminhado para análise do setor.');
     }
 
     public function reenviarRequerimento(Request $request, Requerimento $requerimento)
@@ -223,6 +278,9 @@ class RequerimentoController extends Controller
         $requerimento->update([
             'status' => Requerimento::STATUS_EM_ANALISE,
             'data_devolucao' => null,
+            'data_ciencia_complementacao' => null,
+            'prazo_prorrogado_dias' => 0,
+            'motivo_prorrogacao' => null,
         ]);
 
         $arquivos = $request->file('arquivos', []);
@@ -251,9 +309,11 @@ class RequerimentoController extends Controller
 
         $requerimento->notificarPartes(
             mensagem: $validated['motivo_correcao'],
-            remetente: 'aluno',
+            remetente: 'cidadao',
             arquivos: is_array($arquivos) ? $arquivos : [$arquivos]
         );
+
+        Auditoria::registrar('Complementação enviada pelo solicitante', $requerimento);
 
         return redirect()
             ->back()

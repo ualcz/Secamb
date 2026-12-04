@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Modelos de Requerimentos - SDP')
+@section('title', 'Setores - SECAMB')
 @section('tag', 'Administração')
 
 @section('content')

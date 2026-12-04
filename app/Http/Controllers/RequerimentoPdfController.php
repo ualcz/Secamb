@@ -47,16 +47,20 @@ class RequerimentoPdfController extends Controller
         string $setor,
         ?string $objeto = null,
         ?string $descricao = null,
-        string $numeroProtocolo,
+        string $numeroProtocolo = '',
         ?\Carbon\Carbon $dataSolicitacao = null,
+        ?string $codigoVerificacao = null,
+        ?string $licencaNumero = null,
     ): DomPDF {
         return Pdf::loadView('pdf.comprovante', [
             'nomeRequerente' => $nomeRequerente,
             'objeto' => $objeto,
-            'descricao' => $nomeRequerente->requerimentos()->latest()->first()?->descricao,
+            'descricao' => $descricao,
             'setor' => $setor,
             'numeroProtocolo' => $numeroProtocolo,
-            'dataSolicitacao'=> $dataSolicitacao,
+            'dataSolicitacao' => $dataSolicitacao,
+            'codigoVerificacao' => $codigoVerificacao,
+            'licencaNumero' => $licencaNumero,
         ])->setPaper('a4', 'portrait');
     }
 
@@ -99,18 +103,34 @@ class RequerimentoPdfController extends Controller
 
     public function gerarComprovante($id, Request $request)
     {
-        $requerimento = Requerimento::with('usuario','setor')
+        $requerimento = Requerimento::with('usuario', 'setor')
             ->where('id', $id)
             ->firstOrFail();
+
+        $usuario = $request->user();
+        if (
+            !$usuario->isAdmin()
+            && !$usuario->isServidor()
+            && !$usuario->ehResponsavelDoSetor($requerimento->setor_id)
+            && !$usuario->podeAcompanharRequerimento($requerimento)
+        ) {
+            abort(403, 'Acesso não autorizado.');
+        }
+
         $tipoProcesso = $requerimento->tipo_processo_formatado;
+        $protocolo = $requerimento->numero_protocolo
+            ?: (($requerimento->created_at?->format('Y') ?? date('Y')) . '/' . $requerimento->id);
+        $codigoVerificacao = $requerimento->garantirCodigoVerificacao();
 
         $pdf = self::criarComprovante(
             nomeRequerente: $requerimento->usuario,
-            objeto: $tipoProcesso,
-            descricao: $requerimento->descricao,
             setor: $requerimento->setor?->setor_sigla ?? $requerimento->setor_sigla,
+            objeto: $tipoProcesso,
+            descricao: $requerimento->descricao ?? $requerimento->motivo,
+            numeroProtocolo: $protocolo,
             dataSolicitacao: $requerimento->created_at,
-            numeroProtocolo: $requerimento->id
+            codigoVerificacao: $codigoVerificacao,
+            licencaNumero: $requerimento->licenca_numero,
         );
 
         $nomeArquivo = 'Comprovante_' . Str::slug($requerimento->usuario->nome) . '_' . date('Ymd_His') . '.pdf';
@@ -123,11 +143,11 @@ class RequerimentoPdfController extends Controller
     }
 
     /**
-     * Resolve os dados do aluno e parâmetros do formulário a partir da requisição ou dados autenticados.
+     * Resolve os dados do solicitante e parâmetros do formulário a partir da requisição ou dados autenticados.
      */
     private function resolverDados(Request $request): array
     {
-        $aluno = auth()->user();
+        $aluno = auth()->user()?->loadMissing('endereco');
         $requerimento = null;
 
         // 2. Modelo e setor
@@ -151,8 +171,8 @@ class RequerimentoPdfController extends Controller
         $setorNome = $modeloAtivo['setor_nome'] ?? 'Setor Responsável';
 
         // 3. Objeto e Mensagem
-        $objeto = $request->query('objeto', 'Atestado de Matrícula e/ou Frequência (02)');
-        $mensagem = $request->query('mensagem', 'Solicito a emissão do documento para comprovação de matrícula e frequência.');
+        $objeto = $request->query('objeto', 'Licenciamento Ambiental');
+        $mensagem = $request->query('mensagem', 'Solicitação de requerimento ambiental para análise do setor competente.');
 
         return [
             'aluno' => $aluno,

@@ -241,8 +241,24 @@
                         value="{{ old('bairro', $usuario->endereco?->bairro) }}" placeholder="Bairro">
                 </div>
             </div>
-            <input type="hidden" name="cidade" value="Seabra">
-            <input type="hidden" name="estado" value="BA">
+            <div class="grid-2">
+                <div class="campo">
+                    <label for="cidade">Município <span style="color:#ef4444">*</span></label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-city icon-prefix"></i>
+                        <input type="text" id="cidade" name="cidade"
+                            value="{{ old('cidade', $usuario->endereco?->cidade ?? 'Seabra') }}" placeholder="Seabra">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="estado">UF <span style="color:#ef4444">*</span></label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-flag icon-prefix"></i>
+                        <input type="text" id="estado" name="estado"
+                            value="{{ old('estado', $usuario->endereco?->estado ?? 'BA') }}" placeholder="BA" maxlength="2" style="text-transform: uppercase;">
+                    </div>
+                </div>
+            </div>
 
             <button type="submit" class="btn-salvar">
                 <i class="fa-solid fa-check"></i> Salvar e continuar
@@ -310,6 +326,8 @@
                 if (d.erro) return;
                 document.getElementById('rua').value    = d.logradouro || '';
                 document.getElementById('bairro').value = d.bairro     || '';
+                if (d.localidade) document.getElementById('cidade').value = d.localidade;
+                if (d.uf) document.getElementById('estado').value = d.uf;
             })
             .catch(function () {});
     });

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -28,13 +28,13 @@
         </tr>
     </table>
 
-    <p class="titulo"><strong>COMPROVANTE DE PROTOCOLO DE REQUERIMENTO - {{ date('Y') }}</strong></p>
+    <p class="titulo"><strong>COMPROVANTE DE PROTOCOLO DE REQUERIMENTO - {{ $dataSolicitacao ? $dataSolicitacao->format('Y') : date('Y') }}</strong></p>
     <div class="protocolo">
         <p><strong>Data da Solicitação:</strong> 
             {{ $dataSolicitacao ? $dataSolicitacao->format('d/m/Y H:i') : date('d/m/Y') }}
         </p>
-        <p><strong>Número do protocolo:</strong> {{ date('Y') }}/{{ $numeroProtocolo }}</p>
-    <div>
+        <p><strong>Número do protocolo:</strong> {{ $numeroProtocolo }}</p>
+    </div>
     <hr>
 
     <h4>INFORMAÇÕES ADICIONAIS</h4>
@@ -55,7 +55,20 @@
             <th><strong>Setor:</strong></th>
             <td>{{ $setor ?? 'Não informado' }}</td>
         </tr>
+        @if(!empty($licencaNumero))
+        <tr>
+            <th><strong>Licença Emitida:</strong></th>
+            <td>{{ $licencaNumero }}</td>
+        </tr>
+        @endif
     </table>
+    @if(!empty($codigoVerificacao))
+        <div style="margin-top: 14px; padding: 10px 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 11px;">
+            <strong>Autenticidade Eletrônica:</strong>
+            Código verificador <strong>{{ $codigoVerificacao }}</strong><br>
+            Consulte a autenticidade em: {{ route('autenticidade.validar', ['codigo' => $codigoVerificacao]) }}
+        </div>
+    @endif
     <hr>
     <p><small>Documento gerado automaticamente pelo SECAMB - Prefeitura Municipal de Seabra | {{ date('d/m/Y H:i:s') }}</small></p>
 </div>

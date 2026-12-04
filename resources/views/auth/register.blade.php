@@ -214,6 +214,25 @@
                     </div>
                 </div>
 
+                <!-- Cidade e UF -->
+                <div class="grid-2">
+                    <div class="campo">
+                        <label for="cidade">Município:*</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-city icon-prefix"></i>
+                            <input type="text" id="cidade" name="cidade" value="{{ old('cidade', 'Seabra') }}" placeholder="Ex: Seabra" required>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="estado">UF:*</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-flag icon-prefix"></i>
+                            <input type="text" id="estado" name="estado" value="{{ old('estado', 'BA') }}" placeholder="BA" maxlength="2" style="text-transform: uppercase;" required>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Senha e Confirmação de Senha -->
                 <div class="grid-2">
                     <div class="campo">

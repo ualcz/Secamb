@@ -6,6 +6,7 @@ use App\Mail\TecnicoVinculadoEmpreendimentoMail;
 use App\Models\Empreendimento;
 use App\Models\Usuario;
 use App\Rules\CnpjValido;
+use App\Support\Auditoria;
 use App\Support\DocumentoHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -126,9 +127,18 @@ class EmpreendimentoController extends Controller
 
             if ($tecnico) {
                 $empreendimento->tecnicos()->syncWithoutDetaching([$tecnico->id]);
+                Auditoria::registrar('Técnico vinculado ao empreendimento', $empreendimento, [
+                    'tecnico_id' => $tecnico->id,
+                    'tecnico_email' => $tecnico->email,
+                ], $usuario);
             }
 
             DB::commit();
+
+            Auditoria::registrar('Empreendimento cadastrado', $empreendimento, [
+                'nome' => $empreendimento->nome,
+                'cnpj' => $empreendimento->cnpj,
+            ], $usuario);
 
             $emailTecnicoEnviado = $tecnico
                 ? $this->notificarTecnicoVinculado($tecnico, $empreendimento, $usuario)
@@ -203,6 +213,12 @@ class EmpreendimentoController extends Controller
 
         $jaVinculado = $empreendimento->tecnicos()->whereKey($tecnico->id)->exists();
         $empreendimento->tecnicos()->syncWithoutDetaching([$tecnico->id]);
+        if (!$jaVinculado) {
+            Auditoria::registrar('Técnico vinculado ao empreendimento', $empreendimento, [
+                'tecnico_id' => $tecnico->id,
+                'tecnico_email' => $tecnico->email,
+            ], $usuario);
+        }
         $emailTecnicoEnviado = $jaVinculado
             ? null
             : $this->notificarTecnicoVinculado($tecnico, $empreendimento, $usuario);
@@ -232,6 +248,10 @@ class EmpreendimentoController extends Controller
         }
 
         $empreendimento->tecnicos()->detach($tecnico);
+
+        Auditoria::registrar('Acesso de técnico revogado no empreendimento', $empreendimento, [
+            'tecnico_id' => $tecnico,
+        ]);
 
         return redirect()
             ->route('empreendimentos.edit', $empreendimento)
@@ -277,6 +297,10 @@ class EmpreendimentoController extends Controller
             'cidade' => 'Seabra',
             'estado' => 'BA',
         ]));
+
+        Auditoria::registrar('Dados do empreendimento atualizados', $empreendimento, [
+            'nome' => $empreendimento->nome,
+        ], $usuario);
 
         return redirect()
             ->route('empreendimentos.index')
