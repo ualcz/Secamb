@@ -30,20 +30,7 @@
                 Informe seu e-mail e senha cadastrados.
             </p>
 
-            <!-- Erros -->
-            @if($errors->any())
-                <div class="login-erro">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span>{{ $errors->first() }}</span>
-                </div>
-            @endif
-
-            @if(session('success'))
-                <div class="login-sucesso">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
+            @include('layouts.partials.toast')
 
             <!-- Formulário -->
             <form method="POST" action="{{ route('login') }}">

@@ -38,6 +38,9 @@
                         <a href="{{ route('register') }}" class="button button-secondary">
                             Criar cadastro
                         </a>
+                        <a href="{{ route('consulta-publica.index') }}" class="button button-secondary">
+                            Consulta Pública
+                        </a>
                     @endauth
                 </div>
                 <div class="hero-assurance">
@@ -119,32 +122,6 @@
         </div>
     </section>
 </div>
-
-@if (session('error'))
-    <div id="modal-error" class="modal" onclick="closeModal('modal-error')">
-        <div class="modal-box">
-            <div class="icon-circle bg-error">
-                <img loading="lazy" src="{{ asset('img/icones_claros/x.png') }}" alt="Erro">
-            </div>
-            <h2>Algo deu errado!</h2>
-            <p>{{ session('error') }}</p>
-        </div>
-    </div>
-@endif
-
-@if (session('success'))
-    <div id="modal-success" class="modal" onclick="closeModal('modal-success')">
-        <div class="modal-box">
-            <div class="icon-circle bg-success">
-                <img loading="lazy" src="{{ asset('img/icones_claros/check.png') }}" alt="Sucesso">
-            </div>
-            <h2>Sucesso!</h2>
-            <p>{{ session('success') }}</p>
-        </div>
-    </div>
-@endif
-
-
 
 @vite('resources/js/pages/home.js')
 @endsection

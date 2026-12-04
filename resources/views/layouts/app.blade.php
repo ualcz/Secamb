@@ -24,6 +24,8 @@
         @include('layouts.partials.headerMobile')
     </div>
 
+    @include('layouts.partials.toast')
+
     <main class="main-content flex-1 container @yield('page-class')" style="padding-top: 32px;">
         @yield('content')
     </main>
@@ -53,7 +55,8 @@
     <script>
     function toggleDropdownSetores(event) {
         event.stopPropagation();
-        const menu = document.getElementById('menuSetores');
+        const container = event.currentTarget.closest('.dropdown-setores');
+        const menu = container ? container.querySelector('.dropdown-menu-setores') : document.getElementById('menuSetores');
         const arrow = event.currentTarget.querySelector('.dropdown-arrow');
 
         if (menu) {
@@ -64,16 +67,37 @@
         }
     }
 
-    // Fecha o dropdown ao clicar fora
+    function toggleDropdownConfiguracoes(event) {
+        event.stopPropagation();
+        const container = event.currentTarget.closest('.dropdown-setores');
+        const menu = container ? container.querySelector('.dropdown-menu-setores') : document.getElementById('menuConfiguracoes');
+        const arrow = event.currentTarget.querySelector('.dropdown-arrow');
+
+        document.querySelectorAll('.dropdown-menu-setores.show').forEach((aberto) => {
+            if (aberto !== menu) {
+                aberto.classList.remove('show');
+                const seta = aberto.closest('.dropdown-setores')?.querySelector('.dropdown-arrow');
+                if (seta) seta.classList.remove('rotated');
+            }
+        });
+
+        if (menu) {
+            menu.classList.toggle('show');
+        }
+        if (arrow) {
+            arrow.classList.toggle('rotated');
+        }
+    }
+
+    // Fecha os dropdowns ao clicar fora
     window.addEventListener('click', function() {
-        const menu = document.getElementById('menuSetores');
-        if (menu && menu.classList.contains('show')) {
+        document.querySelectorAll('.dropdown-menu-setores.show').forEach((menu) => {
             menu.classList.remove('show');
-            const arrow = document.querySelector('.dropdown-toggle-btn .dropdown-arrow');
+            const arrow = menu.closest('.dropdown-setores')?.querySelector('.dropdown-arrow');
             if (arrow) {
                 arrow.classList.remove('rotated');
             }
-        }
+        });
     });
     </script>
 </body>
