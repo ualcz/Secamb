@@ -416,7 +416,7 @@
         @if($emailSetor) &nbsp;|&nbsp; {{ $emailSetor }} @endif
         &nbsp;|&nbsp; Protocolo Nº {{ $numeroProtocolo ?: '_______________' }}
         @if($requerimento?->codigo_verificacao)
-            &nbsp;|&nbsp; Código Verificador: {{ $requerimento->codigo_verificacao }} ({{ route('autenticidade.validar', ['codigo' => $requerimento->codigo_verificacao]) }})
+            &nbsp;|&nbsp; Código Verificador: {{ $requerimento->codigo_verificacao }}@if(\Illuminate\Support\Facades\Route::has('autenticidade.validar')) ({{ route('autenticidade.validar', ['codigo' => $requerimento->codigo_verificacao]) }})@endif
         @endif
         &nbsp;|&nbsp; Emitido em {{ date('d/m/Y H:i') }}
     </div>
