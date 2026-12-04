@@ -129,6 +129,19 @@
                             </div>
                             <span>Meus Requerimentos</span>
                         </a>
+
+                        @php
+                            $qtdAlertasMobile = \App\Models\NotificacaoCidadao::where('usuario_id', $usuario->id)->naoLidas()->count();
+                        @endphp
+                        <a href="{{ route('cidadao.alertas.index') }}"
+                           class="nav-link {{ request()->routeIs('cidadao.alertas.*') ? 'active' : '' }}">
+                            <div class="nav-icon">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                            </div>
+                            <span>Alertas @if($qtdAlertasMobile > 0) ({{ $qtdAlertasMobile }}) @endif</span>
+                        </a>
                     @endif
 
                     {{-- Setores / Gestão do Setor --}}
@@ -159,31 +172,62 @@
                     @endif
 
 
-                    {{-- Administração do Sistema --}}
-                    @if($usuario->isAdmin() || $usuario->ehResponsavel())
+                    {{-- Administração do Sistema (Sanfona Configurações) --}}
+                    @php
+                        $podeSetoresMobile = $usuario->isAdmin() || $usuario->ehResponsavel();
+                        $podeCargosMobile = $usuario->isAdmin() || ($usuario->cargo_id !== null && $usuario->temPermissao('cargos.gerenciar'));
+                        $podeAlertasMobile = $usuario->isAdmin() || ($usuario->cargo_id !== null && ($usuario->temPermissao('alerta.enviar') || $usuario->temPermissao('cargos.gerenciar')));
+                        $podeUsuariosMobile = $usuario->isAdmin() || ($usuario->cargo_id !== null && $usuario->temPermissao('usuarios.gerenciar'));
+                        $podeAuditoriaMobile = $usuario->isAdmin() || ($usuario->cargo_id !== null && $usuario->temPermissao('auditoria.ver'));
+                        $mostrarConfigMobile = $podeSetoresMobile || $podeCargosMobile || $podeAlertasMobile || $podeUsuariosMobile || $podeAuditoriaMobile;
+                        $configAtivaMobile = request()->routeIs('admin.setores.*', 'admin.modelos.*', 'admin.prazos.*', 'admin.cargos.*', 'admin.alertas.*', 'admin.users.*', 'admin.auditoria.*');
+                    @endphp
+                    @if($mostrarConfigMobile)
                         <div class="menu-divider" style="margin: 8px 0;"></div>
                         <div class="menu-section-label">Administração</div>
-                        
-                        <a href="{{ route('admin.setores.index') }}" class="nav-link {{ request()->routeIs('admin.setores.*', 'admin.modelos.*') ? 'active' : '' }}">
-                            <div class="nav-icon">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                            </div>
-                            <span>Configurações</span>
-                        </a>
 
-                        @if($usuario->isAdmin())
-                            <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.index') ? 'active' : '' }}">
+                        <div class="dropdown-setores">
+                            <button type="button" class="dropdown-toggle-btn {{ $configAtivaMobile ? 'active' : '' }}" onclick="toggleDropdownConfiguracoes(event)">
                                 <div class="nav-icon">
                                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
                                 </div>
-                                <span>Usuários</span>
-                            </a>
-                        @endif
+                                <span>Configurações</span>
+                                <svg class="dropdown-arrow {{ $configAtivaMobile ? 'rotated' : '' }}" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div class="dropdown-menu-setores {{ $configAtivaMobile ? 'show' : '' }}" id="menuConfiguracoesMobile">
+                                @if($podeSetoresMobile)
+                                    <a href="{{ route('admin.setores.index') }}" class="dropdown-item {{ request()->routeIs('admin.setores.*', 'admin.modelos.*') ? 'active' : '' }}">
+                                        <span>Editar setores</span>
+                                    </a>
+                                @endif
+                                @if($podeCargosMobile)
+                                    <a href="{{ route('admin.prazos.index') }}" class="dropdown-item {{ request()->routeIs('admin.prazos.*') ? 'active' : '' }}">
+                                        <span>Prazos e estrutura</span>
+                                    </a>
+                                    <a href="{{ route('admin.cargos.index') }}" class="dropdown-item {{ request()->routeIs('admin.cargos.*') ? 'active' : '' }}">
+                                        <span>Cargos e permissões</span>
+                                    </a>
+                                @endif
+                                @if($podeAlertasMobile)
+                                    <a href="{{ route('admin.alertas.index') }}" class="dropdown-item {{ request()->routeIs('admin.alertas.*') ? 'active' : '' }}">
+                                        <span>Alertas</span>
+                                    </a>
+                                @endif
+                                @if($podeUsuariosMobile)
+                                    <a href="{{ route('admin.users.index') }}" class="dropdown-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                                        <span>Usuários</span>
+                                    </a>
+                                @endif
+                                @if($podeAuditoriaMobile)
+                                    <a href="{{ route('admin.auditoria.index') }}" class="dropdown-item {{ request()->routeIs('admin.auditoria.*') ? 'active' : '' }}">
+                                        <span>Auditoria</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
                     @endif
                 </nav>
 
@@ -220,6 +264,12 @@
                         <a href="{{ route('home') }}#como-funciona" class="nav-link scroll-link">
                             <div class="nav-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01"/></svg></div>
                             <span>Como funciona</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('consulta-publica.index') }}" class="nav-link">
+                            <div class="nav-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
+                            <span>Consulta Pública</span>
                         </a>
                     </li>
                 </ul>

@@ -60,6 +60,20 @@
                             </svg>
                             <span>Meus Requerimentos</span>
                         </a>
+
+                        @php
+                            $qtdAlertasNaoLidos = \App\Models\NotificacaoCidadao::where('usuario_id', auth()->id())->naoLidas()->count();
+                        @endphp
+                        <a href="{{ route('cidadao.alertas.index') }}"
+                           class="nav-link {{ request()->routeIs('cidadao.alertas.*') ? 'active' : '' }}">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span>Alertas</span>
+                            @if($qtdAlertasNaoLidos > 0)
+                                <span style="background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 4px;">{{ $qtdAlertasNaoLidos }}</span>
+                            @endif
+                        </a>
                     @endif
 
                     {{-- Dropdown de Setores (para quem tem setores sob responsabilidade) --}}
@@ -98,30 +112,62 @@
                 </nav>
 
                 <div class="header-user">
-                    @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.setores.index') }}" class="mr-[-10px] nav-link {{ request()->routeIs('admin.setores.*', 'admin.modelos.*') ? 'active' : '' }}" title="Configurações">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            <span>Configurações</span>
-                        </a>
-                        <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.index') ? 'active' : '' }}" title="Usuários">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                            </svg>
-                            <span>Usuários</span>
-                        </a>
-                    @else
-                        @if(auth()->user()->ehResponsavel())
-                            <a href="{{ route('admin.setores.index') }}" class="nav-link {{ request()->routeIs('admin.setores.index') ? 'active' : '' }}" title="Configurações">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    @php
+                        $uHeader = auth()->user();
+                        $podeSetoresHeader = $uHeader->isAdmin() || $uHeader->ehResponsavel();
+                        $podeCargosHeader = $uHeader->isAdmin() || ($uHeader->cargo_id !== null && $uHeader->temPermissao('cargos.gerenciar'));
+                        $podeAlertasHeader = $uHeader->isAdmin() || ($uHeader->cargo_id !== null && ($uHeader->temPermissao('alerta.enviar') || $uHeader->temPermissao('cargos.gerenciar')));
+                        $podeUsuariosHeader = $uHeader->isAdmin() || ($uHeader->cargo_id !== null && $uHeader->temPermissao('usuarios.gerenciar'));
+                        $podeAuditoriaHeader = $uHeader->isAdmin() || ($uHeader->cargo_id !== null && $uHeader->temPermissao('auditoria.ver'));
+                        $mostrarConfigHeader = $podeSetoresHeader || $podeCargosHeader || $podeAlertasHeader || $podeUsuariosHeader || $podeAuditoriaHeader;
+                        $configAtivaHeader = request()->routeIs('admin.setores.*', 'admin.modelos.*', 'admin.prazos.*', 'admin.cargos.*', 'admin.alertas.*', 'admin.users.*', 'admin.auditoria.*');
+                    @endphp
+                    @if($mostrarConfigHeader)
+                        <div class="dropdown-setores">
+                            <button type="button" class="dropdown-toggle-btn {{ $configAtivaHeader ? 'active' : '' }}" onclick="toggleDropdownConfiguracoes(event)">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span>Configurações</span>
+                                </div>
+                                <svg class="dropdown-arrow {{ $configAtivaHeader ? 'rotated' : '' }}" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
-                                <span>Configurações</span>
-                            </a>
-                        @endif
+                            </button>
+
+                            <div class="dropdown-menu-setores" id="menuConfiguracoes">
+                                @if($podeSetoresHeader)
+                                    <a href="{{ route('admin.setores.index') }}" class="dropdown-item {{ request()->routeIs('admin.setores.*', 'admin.modelos.*') ? 'active' : '' }}">
+                                        <span>Editar setores</span>
+                                    </a>
+                                @endif
+                                @if($podeCargosHeader)
+                                    <a href="{{ route('admin.prazos.index') }}" class="dropdown-item {{ request()->routeIs('admin.prazos.*') ? 'active' : '' }}">
+                                        <span>Prazos e estrutura</span>
+                                    </a>
+                                    <a href="{{ route('admin.cargos.index') }}" class="dropdown-item {{ request()->routeIs('admin.cargos.*') ? 'active' : '' }}">
+                                        <span>Cargos e permissões</span>
+                                    </a>
+                                @endif
+                                @if($podeAlertasHeader)
+                                    <a href="{{ route('admin.alertas.index') }}" class="dropdown-item {{ request()->routeIs('admin.alertas.*') ? 'active' : '' }}">
+                                        <span>Alertas</span>
+                                    </a>
+                                @endif
+                                @if($podeUsuariosHeader)
+                                    <a href="{{ route('admin.users.index') }}" class="dropdown-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                                        <span>Usuários</span>
+                                    </a>
+                                @endif
+                                @if($podeAuditoriaHeader)
+                                    <a href="{{ route('admin.auditoria.index') }}" class="dropdown-item {{ request()->routeIs('admin.auditoria.*') ? 'active' : '' }}">
+                                        <span>Auditoria</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
                     @endif
 
                     {{-- Menu de Perfil / Ações do Usuário --}}
@@ -188,6 +234,7 @@
                 <li><a href="{{ route('home') }}#inicio" class="nav-link scroll-link text-gray-700 hover:text-emerald-600 transition">Início</a></li>
                 <li><a href="{{ route('home') }}#servicos" class="nav-link scroll-link text-gray-700 hover:text-emerald-600 transition ml-[-15px]">Serviços</a></li>
                 <li><a href="{{ route('home') }}#como-funciona" class="nav-link scroll-link text-gray-700 hover:text-emerald-600 transition ml-[-15px]">Como funciona</a></li>
+                <li><a href="{{ route('consulta-publica.index') }}" class="nav-link text-gray-700 hover:text-emerald-600 transition ml-[-15px]">Consulta Pública</a></li>
             </ul>
 
             {{-- Navegação da direita --}}
