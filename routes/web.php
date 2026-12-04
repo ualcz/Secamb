@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Controllers\AdminAlertaController;
+use App\Http\Controllers\AdminAuditoriaController;
+use App\Http\Controllers\AdminCargoController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\ConsultaPublicaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\EnvioEmailController;
+use App\Http\Controllers\NotificacaoCidadaoController;
 use App\Http\Controllers\RequerimentoController;
 use App\Http\Controllers\RequerimentoRascunhoController;
 use App\Http\Controllers\RequerimentoPdfController;
@@ -26,6 +31,8 @@ use App\Http\Controllers\PerfilController;
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/consulta-publica', [ConsultaPublicaController::class, 'index'])->name('consulta-publica.index');
 /*
 |--------------------------------------------------------------------------
 | LOGIN & AUTENTICAÇÃO — SECAMB (Prefeitura Municipal de Seabra)
@@ -84,7 +91,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         return redirect()->route('admin.dashboard');
     });
 
-    Route::get('/admin/profile', [AdminDashboardController::class, 'adminProfile'])->name('admin.adminProfile');
+    Route::redirect('/admin/profile', '/perfil')->name('admin.adminProfile');
 
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
@@ -96,11 +103,41 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/setores', [AdminSetorController::class, 'store'])->name('admin.setores.store');
     Route::get('/admin/modelos', [AdminSetorController::class, 'index'])->name('admin.modelos.index');
 
-    // Gerenciamento de usuários do sistema;
+});
+
+Route::middleware(['auth', 'permissao:usuarios.gerenciar'])->group(function () {
     Route::get('/admin/usuarios', [UsersController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/usuarios/registrar', [UsersController::class, 'create'])->name('admin.users.register');
     Route::post('/admin/usuarios/registrar', [UsersController::class, 'store'])->name('admin.users.criar-usuario');
+    Route::get('/admin/usuarios/{usuario}/editar', [UsersController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/admin/usuarios/{usuario}', [UsersController::class, 'update'])->name('admin.users.update');
+    Route::patch('/admin/usuarios/{usuario}/status', [UsersController::class, 'toggleAtivo'])->name('admin.users.toggle-ativo');
+});
 
+Route::middleware(['auth', 'permissao:cargos.gerenciar'])->group(function () {
+    Route::get('/admin/cargos', [AdminCargoController::class, 'index'])->name('admin.cargos.index');
+    Route::get('/admin/cargos/criar', [AdminCargoController::class, 'create'])->name('admin.cargos.create');
+    Route::post('/admin/cargos', [AdminCargoController::class, 'store'])->name('admin.cargos.store');
+    Route::get('/admin/cargos/{cargo}/editar', [AdminCargoController::class, 'edit'])->name('admin.cargos.edit');
+    Route::put('/admin/cargos/{cargo}', [AdminCargoController::class, 'update'])->name('admin.cargos.update');
+    Route::delete('/admin/cargos/{cargo}', [AdminCargoController::class, 'destroy'])->name('admin.cargos.destroy');
+    Route::get('/admin/prazos', [AdminCargoController::class, 'prazos'])->name('admin.prazos.index');
+    Route::put('/admin/prazos', [AdminCargoController::class, 'atualizarModoOperacao'])->name('admin.prazos.update');
+    Route::put('/admin/cargos-configuracao/modo', [AdminCargoController::class, 'atualizarModoOperacao'])->name('admin.cargos.modo-operacao');
+});
+
+Route::middleware(['auth', 'permissao:alerta.enviar,cargos.gerenciar'])->group(function () {
+    Route::get('/admin/alertas', [AdminAlertaController::class, 'index'])->name('admin.alertas.index');
+    Route::get('/admin/alertas/criar', [AdminAlertaController::class, 'create'])->name('admin.alertas.create');
+    Route::post('/admin/alertas', [AdminAlertaController::class, 'store'])->name('admin.alertas.store');
+    Route::get('/admin/alertas/{regra}/editar', [AdminAlertaController::class, 'edit'])->name('admin.alertas.edit');
+    Route::put('/admin/alertas/{regra}', [AdminAlertaController::class, 'update'])->name('admin.alertas.update');
+    Route::delete('/admin/alertas/{regra}', [AdminAlertaController::class, 'destroy'])->name('admin.alertas.destroy');
+    Route::post('/admin/alertas/executar', [AdminAlertaController::class, 'executarAgora'])->name('admin.alertas.executar');
+});
+
+Route::middleware(['auth', 'permissao:auditoria.ver'])->group(function () {
+    Route::get('/admin/auditoria', [AdminAuditoriaController::class, 'index'])->name('admin.auditoria.index');
 });
 
 Route::middleware(['auth', 'role:admin,servidor'])->group(function () {
@@ -108,8 +145,6 @@ Route::middleware(['auth', 'role:admin,servidor'])->group(function () {
         ->name('admin.consultar-requerimentos');
     Route::get('/admin/historico/{id}', [RequerimentoController::class, 'showHistorico'])
         ->name('admin.historico');
-    Route::post('admin/assunto-requerimento/{id}/reordenar/{direcao}',[AdminSetorController::class,'reordenarAssuntos'])
-        ->name('admin.reordenarAssunto');
 });
 
 // Administradores e responsáveis podem editar apenas os dados do próprio setor.
@@ -121,6 +156,8 @@ Route::middleware(['auth', 'setor.config'])->group(function () {
     Route::post('/admin/setores/{id}/assuntos', [AdminSetorController::class, 'storeAssunto'])->name('admin.setores.assuntos.store');
     Route::put('/admin/assuntos/{id}', [AdminSetorController::class, 'updateAssunto'])->name('admin.assuntos.update');
     Route::delete('/admin/assuntos/{id}', [AdminSetorController::class, 'destroyAssunto'])->name('admin.assuntos.destroy');
+    Route::post('/admin/assunto-requerimento/{id}/reordenar/{direcao}', [AdminSetorController::class, 'reordenarAssuntos'])
+        ->name('admin.reordenarAssunto');
     Route::post('/admin/assuntos/{assuntoId}/documentos', [AdminSetorController::class, 'storeDocumento'])->name('admin.documentos.store');
     Route::put('/admin/documentos/{id}', [AdminSetorController::class, 'updateDocumento'])->name('admin.documentos.update');
     Route::delete('/admin/documentos/{id}', [AdminSetorController::class, 'destroyDocumento'])->name('admin.documentos.destroy');
@@ -153,6 +190,16 @@ Route::middleware(['auth', 'responsavel'])->group(function () {
     ->name('setor.requerimentos.encaminhar');
     Route::post('/setor/{setor}/requerimentos/{requerimento}/responder-encaminhamento', [ResponsavelSetorController::class, 'responderEncaminhamento'])
     ->name('setor.requerimentos.responderEncaminhamento');
+    Route::post('/setor/{setor}/requerimentos/{requerimento}/prorrogar', [ResponsavelSetorController::class, 'prorrogarComplementacao'])
+    ->name('setor.requerimentos.prorrogar');
+    Route::patch('/setor/{setor}/requerimentos/{requerimento}/documentos-solicitados/{historico}/prazo', [ResponsavelSetorController::class, 'editarPrazoDocumento'])
+    ->name('setor.requerimentos.documento-prazo');
+    Route::post('/setor/{setor}/requerimentos/{requerimento}/atribuir-tecnico', [ResponsavelSetorController::class, 'atribuirTecnico'])
+    ->name('setor.requerimentos.atribuirTecnico');
+    Route::post('/setor/{setor}/requerimentos/{requerimento}/alertar-cidadao', [ResponsavelSetorController::class, 'enviarAlertaManual'])
+    ->name('setor.requerimentos.alertarCidadao');
+    Route::post('/setor/{setor}/requerimentos/{requerimento}/dom', [ResponsavelSetorController::class, 'registrarPublicacaoDom'])
+    ->name('setor.requerimentos.dom');
 });
 
 /*
@@ -172,6 +219,7 @@ Route::middleware(['auth', 'role:cidadao,tecnico', 'perfil.completo'])->group(fu
     Route::get('/requerimentos/cidadao/visualizar/{requerimento}', [RequerimentoController::class, 'show'])
         ->name('requerimentos.cidadao.visualizar');
     Route::post('/requerimentos/{requerimento}/reenviar', [RequerimentoController::class, 'reenviarRequerimento'])->name('requerimentos.reenviar');
+    Route::post('/requerimentos/{requerimento}/recurso', [RequerimentoController::class, 'protocolarRecurso'])->name('requerimentos.recurso');
 });
 
 /*
@@ -181,6 +229,7 @@ Route::middleware(['auth', 'role:cidadao,tecnico', 'perfil.completo'])->group(fu
 */
 Route::middleware(['auth'])->group(function () {
     Route::get('/empreendimentos', [EmpreendimentoController::class, 'index'])->name('empreendimentos.index');
+    Route::get('/empreendimentos/buscar', [EmpreendimentoController::class, 'buscar'])->name('empreendimentos.buscar');
     Route::get('/empreendimentos/novo', [EmpreendimentoController::class, 'create'])->name('empreendimentos.create');
     Route::post('/empreendimentos', [EmpreendimentoController::class, 'store'])->name('empreendimentos.store');
     Route::get('/empreendimentos/{empreendimento}/editar', [EmpreendimentoController::class, 'edit'])->name('empreendimentos.edit');
@@ -188,6 +237,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/empreendimentos/{empreendimento}/vincular', [EmpreendimentoController::class, 'solicitarRepresentacao'])->name('empreendimentos.vincular');
     Route::post('/empreendimentos/{empreendimento}/tecnicos', [EmpreendimentoController::class, 'adicionarTecnico'])->name('empreendimentos.tecnicos.adicionar');
     Route::delete('/empreendimentos/{empreendimento}/tecnicos/{tecnico}', [EmpreendimentoController::class, 'removerTecnico'])->whereNumber('tecnico')->name('empreendimentos.tecnicos.remover');
+
+    Route::get('/meus-alertas', [NotificacaoCidadaoController::class, 'index'])->name('cidadao.alertas.index');
+    Route::post('/meus-alertas/{notificacao}/ler', [NotificacaoCidadaoController::class, 'marcarLida'])->name('cidadao.alertas.ler');
+    Route::post('/meus-alertas/ler-todas', [NotificacaoCidadaoController::class, 'marcarTodasLidas'])->name('cidadao.alertas.ler-todas');
 });
 
 /*
@@ -197,7 +250,7 @@ Route::middleware(['auth'])->group(function () {
 */
 Route::middleware(['auth', 'role:servidor'])->group(function () {
     Route::get('/requerimentos/servidor', function () {
-        return view('requerimentos.servidor');
+        return redirect()->route('servidor.dashboard');
     })->name('requerimentos.servidor');
 });
 
