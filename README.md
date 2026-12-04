@@ -35,7 +35,7 @@ Conforme detalhado no **Manual do Usuário**:
   - Abertura de novos processos de licenciamento vinculados obrigatoriamente a um empreendimento.
   - Técnicos vinculados por e-mail podem protocolar e acompanhar os processos do empreendimento; o responsável pode vincular mais de um técnico.
   - Geração automática de número de protocolo.
-  - Acompanhamento das etapas: *Protocolado*, *Em análise*, *Aguardando complementação*, *Deferido*, *Licença emitida*, *Indeferido*, *Encerrado* e *Expirado*.
+  - Acompanhamento das etapas: *Protocolado*, *Em análise*, *Em análise técnica*, *Análise concluída*, *Aguardando complementação*, *Aguardando vistoria*, *Vistoria concluída*, *Deferido*, *Licença emitida*, *Indeferido*, *Encerrado* e *Arquivado por falta de complementação*.
   - Consulta rápida de processos através do número de protocolo.
 - **Área Administrativa:**
   - Gestão e triagem de todos os empreendimentos e processos cadastrados no município.
@@ -52,7 +52,7 @@ Cadastro / Login -> Gestão de Empreendimento (Cadastro / Vínculo)
                  -> Indeferido / Encerrado
 ```
 
-Processos aguardando complementação expiram após 90 dias sem resposta. A tarefa é agendada diariamente; em produção, configure o agendador do Laravel para executar `php artisan schedule:run` a cada minuto. O comando de expiração também pode ser executado manualmente com `php artisan requerimentos:expirar`.
+Processos aguardando complementação são arquivados após 120 dias sem resposta. A tarefa é agendada diariamente; em produção, configure o agendador do Laravel para executar `php artisan schedule:run` a cada minuto. O comando de expiração também pode ser executado manualmente com `php artisan requerimentos:expirar`.
 
 ## Requisitos
 

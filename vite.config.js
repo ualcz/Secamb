@@ -26,6 +26,7 @@ export default defineConfig({
                 'resources/css/requerimentos/form-etapa-2.css',
                 'resources/css/requerimentos/form-etapa-3.css',
                 'resources/js/entries/requerimento-form.js',
+                'resources/js/requerimentos/caracterizacao.js',
                 'resources/css/requerimentos/show.css',
                 'resources/js/entries/requerimento-show.js',
                 'resources/css/requerimentos/meus-requerimentos.css',
