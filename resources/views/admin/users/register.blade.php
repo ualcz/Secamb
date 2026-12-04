@@ -27,14 +27,40 @@
                 </div>
 
                 <div class="form-group col-span-12">
-                    <label for="role" style="font-size:15px;">Chave de acesso:*</label>
+                    <label for="role" style="font-size:15px;">Perfil base:*</label>
                     <div class="col-md-6">
                         <select id="role" name="role">
-                            <option value="admin">Administrador</option>
                             <option value="servidor">Servidor</option>
+                            <option value="admin">Administrador</option>
                         </select>
                     </div>
                 </div>
+
+                @if(isset($cargos))
+                <div class="form-group col-span-12">
+                    <label for="cargo_id" style="font-size:15px;">Cargo e Permissões:</label>
+                    <select id="cargo_id" name="cargo_id">
+                        <option value="">Acesso padrão completo no setor</option>
+                        @foreach($cargos as $cargo)
+                            <option value="{{ $cargo->id }}">{{ $cargo->nome }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @endif
+
+                @if(isset($setores) && $setores->isNotEmpty())
+                <div class="form-group col-span-12">
+                    <label style="font-size:15px;">Setores vinculados:</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                        @foreach($setores as $setor)
+                            <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+                                <input type="checkbox" name="setores[]" value="{{ $setor->id }}">
+                                <span>{{ $setor->setor_sigla }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap:10px; align-items: center;">

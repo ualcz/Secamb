@@ -1,16 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard - SDP')
+@section('title', 'Usuários - SECAMB')
 @section('tag', 'Administração')
 
 @section('content')
     <style>
         {!! file_get_contents(resource_path('css/admin/users-table.css')) !!}
     </style>
-
-@if (session()->has('success'))
-    @include('components.users-success-validation')
-@endif
 
 <style>
     .modal {
@@ -38,9 +34,6 @@
 }
 
 </style>
-@if ($errors->any())
-    @include('components.users-error-validation')
-@endif
 <section class="dash-section">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <div>
@@ -58,13 +51,22 @@
                     <tr>
                         <th>Nome</th>
                         <th>Email</th>
-                        <th>Tipo</th>
+                        <th>Perfil</th>
+                        <th>Cargo / Permissões</th>
+                        <th>Setores</th>
+                        <th>Status</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($usuarios as $user)
                         <tr>
-                            <td>{{ $user->nome }}</td>
+                            <td>
+                                <strong>{{ $user->nome }}</strong>
+                                @if(!$user->ativo)
+                                    <span style="font-size: 0.72rem; color: #b91c1c; font-weight: 700;">(Inativo)</span>
+                                @endif
+                            </td>
                             <td>{{ $user->email }}</td>
                             @if ($user->role == 'servidor')
                                 <td>Servidor Municipal</td>
@@ -73,6 +75,34 @@
                             @else
                                 <td>{{ ucfirst($user->role) }}</td>
                             @endif
+                            <td>{{ $user->cargo?->nome ?? 'Acesso padrão' }}</td>
+                            <td>
+                                @if($user->setoresSobResponsabilidade->isNotEmpty())
+                                    {{ $user->setoresSobResponsabilidade->pluck('setor_sigla')->implode(', ') }}
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td>
+                                @if($user->ativo)
+                                    <span style="background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Ativo</span>
+                                @else
+                                    <span style="background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Inativo</span>
+                                @endif
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <a href="{{ route('admin.users.edit', $user) }}" style="color: #1d4ed8; font-weight: 600; text-decoration: none; margin-right: 10px;">Editar</a>
+                                @if((int) auth()->id() !== (int) $user->id)
+                                    <form action="{{ route('admin.users.toggle-ativo', $user) }}" method="POST" style="display: inline;" onsubmit="return confirm('{{ $user->ativo ? 'Desativar' : 'Ativar' }} o usuário {{ addslashes($user->nome) }}?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" style="background: none; border: none; color: {{ $user->ativo ? '#dc2626' : '#059669' }}; font-weight: 600; cursor: pointer; padding: 0;">
+                                            {{ $user->ativo ? 'Desativar' : 'Ativar' }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
