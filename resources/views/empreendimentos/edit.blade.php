@@ -15,27 +15,6 @@
         </a>
     </div>
 
-    @if (session('sucesso'))
-        <div class="emp-alert emp-alert-success">{{ session('sucesso') }}</div>
-    @endif
-
-    {{-- Notificação de Erros --}}
-    @if ($errors->any())
-        <div class="emp-alert emp-alert-error">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <strong>Corrija os erros abaixo:</strong>
-                <ul style="margin: 6px 0 0 18px; padding: 0;">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     <div class="emp-form-card">
         <div class="emp-form-header">
             <h2>Editar Empreendimento: {{ $empreendimento->nome }}</h2>

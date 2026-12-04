@@ -18,34 +18,6 @@
         </a>
     </div>
 
-    {{-- Feedback de Mensagens --}}
-    @if (session('success') || session('sucesso'))
-        <div class="alert-sucesso">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <strong>Sucesso!</strong> {{ session('success') ?? session('sucesso') }}
-            </div>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert-erro">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <strong>Atenção:</strong>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     {{-- Card Exclusivo de Alteração de Senha --}}
     <div class="edit-perfil-card">
         <div class="edit-perfil-card-header">

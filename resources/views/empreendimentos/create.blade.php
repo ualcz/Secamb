@@ -66,7 +66,7 @@
                         <x-floating-input
                             name="nome"
                             label="Nome Fantasia / Razão Social"
-                            value="{{ old('nome_fantasia') }}"
+                            value="{{ old('nome') }}"
                             placeholder="Ex: Empresa LTDA"/>
                     </div>
 

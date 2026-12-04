@@ -18,34 +18,6 @@
         </a>
     </div>
 
-    {{-- Feedback de Mensagens --}}
-    @if (session('success') || session('sucesso'))
-        <div class="alert-sucesso">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <strong>Sucesso!</strong> {{ session('success') ?? session('sucesso') }}
-            </div>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert-erro">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <strong>Revise os campos com erro abaixo:</strong>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     @if($usuario->isAdmin())
         {{-- VISUALIZAÇÃO PARA ADMINISTRADOR: Apenas dados institucionais fixos + Alteração de Senha --}}
         <div class="edit-perfil-card">
@@ -96,11 +68,21 @@
                 </h3>
 
                 @if($usuario->isCidadao())
+                    @php
+                        $documentoBloqueado = $usuario->documentoBloqueadoParaEdicao();
+                    @endphp
+                    @if($documentoBloqueado)
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem;">
+                            <strong>Identificação jurídica vinculada:</strong> CPF/CNPJ, Razão Social e Tipo de Cadastro ficam bloqueados para alteração direta após o vínculo com empreendimentos ou processos protocolados.
+                        </div>
+                        <input type="hidden" name="tipo_registro" value="{{ $usuario->tipo_registro ?? 'fisica' }}">
+                    @endif
                     {{-- Alternador de Pessoa Física / Jurídica para Cidadão --}}
                     <div class="tipo-selector-grid">
                         <label class="tipo-selector-card {{ old('tipo_registro', $usuario->tipo_registro ?? 'fisica') === 'fisica' ? 'active' : '' }}" id="cardTipoFisica">
                             <input type="radio" name="tipo_registro" value="fisica" id="radioFisica"
                                 {{ old('tipo_registro', $usuario->tipo_registro ?? 'fisica') === 'fisica' ? 'checked' : '' }}
+                                {{ $documentoBloqueado ? 'disabled' : '' }}
                                 onchange="alternarTipoRegistro()">
                             <div>
                                 <p class="tipo-title">Pessoa Física</p>
@@ -111,6 +93,7 @@
                         <label class="tipo-selector-card {{ old('tipo_registro', $usuario->tipo_registro ?? 'fisica') === 'juridica' ? 'active' : '' }}" id="cardTipoJuridica">
                             <input type="radio" name="tipo_registro" value="juridica" id="radioJuridica"
                                 {{ old('tipo_registro', $usuario->tipo_registro ?? 'fisica') === 'juridica' ? 'checked' : '' }}
+                                {{ $documentoBloqueado ? 'disabled' : '' }}
                                 onchange="alternarTipoRegistro()">
                             <div>
                                 <p class="tipo-title">Pessoa Jurídica</p>
@@ -152,6 +135,7 @@
                                         class="form-control has-icon {{ $errors->has('cpf') ? 'is-invalid' : '' }}"
                                         value="{{ old('cpf', $usuario->cpf) }}"
                                         placeholder="000.000.000-00" maxlength="14"
+                                        {{ $documentoBloqueado ? 'readonly' : '' }}
                                         oninput="mascaraCPF(this)">
                                 </div>
                                 @error('cpf')
@@ -174,6 +158,7 @@
                                 <input type="text" name="razao_social" id="razao_social"
                                     class="form-control has-icon {{ $errors->has('razao_social') ? 'is-invalid' : '' }}"
                                     value="{{ old('razao_social', $usuario->razao_social) }}"
+                                    {{ $documentoBloqueado ? 'readonly' : '' }}
                                     placeholder="Ex: Empresa de Mineração e Serviços LTDA">
                             </div>
                             @error('razao_social')
@@ -207,6 +192,7 @@
                                         class="form-control has-icon {{ $errors->has('cnpj') ? 'is-invalid' : '' }}"
                                         value="{{ old('cnpj', $usuario->cnpj) }}"
                                         placeholder="AA.AAA.AAA/AAAA-00" maxlength="18"
+                                        {{ $documentoBloqueado ? 'readonly' : '' }}
                                         oninput="mascaraCNPJ(this)">
                                 </div>
                                 @error('cnpj')

@@ -16,29 +16,6 @@
         </div>
     </div>
 
-    {{-- Notificações de Sucesso / Erro --}}
-    @if(session('sucesso'))
-        <div class="emp-alert emp-alert-success">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span>{{ session('sucesso') }}</span>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="emp-alert emp-alert-error">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                @foreach($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
     {{-- Busca e ação principal --}}
     <div class="emp-toolbar">
         <form method="GET" action="{{ route('empreendimentos.index') }}" class="emp-toolbar-form {{ !$empreendimentos->isEmpty() || request()->filled('busca') ? 'has-search' : '' }}">
@@ -60,6 +37,9 @@
                 @if(!$empreendimentos->isEmpty() || request()->filled('busca'))
                     <button type="submit" class="emp-btn-submit">Buscar</button>
                 @endif
+                <a href="{{ route('empreendimentos.buscar') }}" class="emp-btn-cancel" style="display: inline-flex; align-items: center; gap: 6px;">
+                    Buscar por CNPJ
+                </a>
                 <a href="{{ route('empreendimentos.create') }}" class="emp-btn-create">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
