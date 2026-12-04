@@ -1,5 +1,9 @@
 @php
-    $statusPossiveis = $requerimento->proximosStatusPossiveis();
+    $usuarioLogado = auth()->user();
+    $statusPossiveis = array_values(array_filter(
+        $requerimento->proximosStatusPossiveis(),
+        fn (string $status) => \App\Models\Cargo::usuarioPodeMoverParaStatus($usuarioLogado, $status)
+    ));
     $processoFinalizado = $requerimento->isTerminal();
     $statusAntigo = old('status');
     $acoesStatusDiretas = [
@@ -36,8 +40,11 @@
     ], true);
     $podeAnexarDocumento = !$processoFinalizado
         && !$statusDecisaoFinal
-        && $statusAtual !== \App\Models\Requerimento::STATUS_PROTOCOLADO;
-    $podeEncaminhar = !$processoFinalizado && !$statusDecisaoFinal;
+        && $statusAtual !== \App\Models\Requerimento::STATUS_PROTOCOLADO
+        && $usuarioLogado->temPermissao('processo.analisar');
+    $podeEncaminhar = !$processoFinalizado
+        && !$statusDecisaoFinal
+        && $usuarioLogado->temPermissao('processo.encaminhar');
     $podeResponderEncaminhamento = $podeEncaminhar && $requerimento->setor_retorno_id;
     $motivoAnexarDocumentoIndisponivel = match ($statusAtual) {
         \App\Models\Requerimento::STATUS_PROTOCOLADO => 'Anexar documentos ficará disponível após o início da análise.',

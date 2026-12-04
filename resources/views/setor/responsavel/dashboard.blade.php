@@ -12,16 +12,16 @@
     <form method="GET" action="{{ route('setor.responsavel.dashboard', $setor->id) }}" class="dash-filter-form">
         <div class="filter-grid" style="display:grid; grid-template-columns: 1.5fr 1.2fr 1.2fr 1.2fr 1fr 1fr auto; gap:1rem; align-items:end;">
             <div class="filter-group">
-                <label class="filter-label">Solicitante</label>
-                <input type="text" name="aluno" value="{{ request('aluno') }}" placeholder="Nome do solicitante..." class="input-filtro">
+                <label class="filter-label">Solicitante / Protocolo</label>
+                <input type="text" name="solicitante" value="{{ request('solicitante', request('aluno')) }}" placeholder="Nome, CPF/CNPJ ou protocolo..." class="input-filtro">
             </div>
 
             <div class="filter-group">
                 <label class="filter-label">Tipo de Pessoa</label>
-                <select name="turma" class="input-filtro">
+                <select name="tipo_pessoa" class="input-filtro">
                     <option value="">Todos</option>
-                    <option value="fisica" {{ request('turma') == 'fisica' ? 'selected' : '' }}>Pessoa Física</option>
-                    <option value="juridica" {{ request('turma') == 'juridica' ? 'selected' : '' }}>Pessoa Jurídica</option>
+                    <option value="fisica" {{ request('tipo_pessoa', request('turma')) == 'fisica' ? 'selected' : '' }}>Pessoa Física</option>
+                    <option value="juridica" {{ request('tipo_pessoa', request('turma')) == 'juridica' ? 'selected' : '' }}>Pessoa Jurídica</option>
                 </select>
             </div>
 
@@ -52,7 +52,7 @@
                     </svg>
                 </button>
 
-                @if(request()->anyFilled(['aluno', 'turma', 'status', 'data_inicio', 'data_fim']))
+                @if(request()->anyFilled(['solicitante', 'aluno', 'tipo_pessoa', 'turma', 'status', 'data_inicio', 'data_fim']))
                     <a href="{{ route('setor.responsavel.dashboard', $setor->id) }}" class="btn-limpar">Limpar</a>
                 @endif
             </div>
@@ -72,10 +72,10 @@
             <table class="dash-table">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>Protocolo</th>
                         <th style="width: 140px;">Data e Hora</th>
                         <th>Solicitante</th>
-                        <th>Tipo de Pessoa</th>
+                        <th>Empreendimento</th>
                         <th>Requerimento</th>
                         <th style="text-align: center;">Status</th>
                         <th style="text-align: center;">Ações</th>
@@ -84,12 +84,15 @@
                 <tbody>
                     @foreach($requerimentos as $requerimento)
                         <tr>
-                            <td>{{ $requerimento->id }}</td>
+                            <td><strong>{{ $requerimento->numero_protocolo ?: '#' . $requerimento->id }}</strong></td>
                             <td style="color: #64748b; font-size: 0.8125rem;">
                                 {{ $requerimento->created_at?->format('d/m/Y H:i') }}
                             </td>
-                            <td>{{ $requerimento->usuario?->nome ?? 'Usuário removido' }}</td>
-                            <td>{{ $requerimento->usuario?->tipo_pessoa_formatado ?? '—' }}</td>
+                            <td>
+                                <div>{{ $requerimento->usuario?->nome ?? 'Usuário removido' }}</div>
+                                <small style="color:#64748b;">{{ $requerimento->usuario?->tipo_pessoa_formatado ?? '—' }}</small>
+                            </td>
+                            <td>{{ $requerimento->empreendimento?->nome ?? '—' }}</td>
                             <td>{{ $requerimento->objetoDoRequerimento }}</td>
                             <td class="status-{{ Str::slug($requerimento->status ?? \App\Models\Requerimento::STATUS_PROTOCOLADO) }}" style="text-align: center;">
                                 <span>{{ $requerimento->status ?? \App\Models\Requerimento::STATUS_PROTOCOLADO }}</span>

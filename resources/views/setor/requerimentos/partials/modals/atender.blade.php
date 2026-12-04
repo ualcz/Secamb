@@ -54,6 +54,7 @@
                         \App\Models\Requerimento::STATUS_INDEFERIDO => 'Indeferir requerimento',
                         \App\Models\Requerimento::STATUS_ENCERRADO => 'Encerrar requerimento',
                     ];
+                    $emissaoLicencaAtiva = $statusModalSelecionado === \App\Models\Requerimento::STATUS_LICENCA_EMITIDA;
                 @endphp
                 <select
                     name="status"
@@ -100,6 +101,20 @@
                         value="{{ old('nome_documento_solicitado') }}"
                         {{ $solicitaComplementacao ? 'required' : '' }}
                     >
+
+                    <div style="margin-top: 10px;">
+                        <label for="prazo_dias_documento" class="info-label">Prazo específico para este documento (dias)</label>
+                        <input
+                            type="number"
+                            name="prazo_dias"
+                            id="prazo_dias_documento"
+                            class="select-status"
+                            min="1"
+                            max="365"
+                            value="{{ old('prazo_dias', ($configSistema ?? \App\Models\ConfiguracaoSistema::atual())->prazo_padrao_complementacao_dias) }}"
+                        >
+                        <p class="acao-modal-ajuda">Você poderá editar o prazo individual deste documento depois, se necessário.</p>
+                    </div>
                 </div>
             </div>
 
@@ -129,6 +144,18 @@
                         ? 'Anexe o arquivo da licença para concluir a emissão.'
                         : 'Os arquivos enviados serão registrados no histórico com a identificação do setor.' }}
                 </p>
+                <div id="box-dados-licenca" style="display: {{ $emissaoLicencaAtiva ? 'block' : 'none' }}; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label for="licenca_numero" class="info-label">Nº da Licença (opcional)</label>
+                            <input type="text" name="licenca_numero" id="licenca_numero" class="select-status" value="{{ old('licenca_numero', $requerimento->licenca_numero) }}" placeholder="Auto: ex. LO 001/{{ date('Y') }}">
+                        </div>
+                        <div>
+                            <label for="licenca_validade" class="info-label">Validade (opcional)</label>
+                            <input type="date" name="licenca_validade" id="licenca_validade" class="select-status" value="{{ old('licenca_validade', $requerimento->licenca_validade?->format('Y-m-d')) }}">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="acao-modal-rodape">

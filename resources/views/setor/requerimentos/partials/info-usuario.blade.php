@@ -16,7 +16,7 @@
                 </div>
                 <div class="info-grupo">
                     <span class="info-label">CPF / CNPJ</span>
-                    <span class="info-valor">{{ $requerimento->usuario->cpf ?? $requerimento->usuario->matricula ?? 'Não informado' }}</span>
+                    <span class="info-valor">{{ $requerimento->usuario->documento_identificacao ?? 'Não informado' }}</span>
                 </div>
                 <div class="info-grupo">
                     <span class="info-label">Telefone / WhatsApp</span>
@@ -34,8 +34,8 @@
     <div class="accordion-body">
         <div class="grid-3 grid-complementar">
             <div class="info-grupo">
-                <span class="info-label">CPF / Documento</span>
-                <span class="info-valor">{{ $requerimento->usuario->cpf ?? 'Não informado' }}</span>
+                <span class="info-label">CPF / CNPJ</span>
+                <span class="info-valor">{{ $requerimento->usuario->documento_identificacao ?? 'Não informado' }}</span>
             </div>
             <div class="info-grupo">
                 <span class="info-label">Tipo de Cadastro</span>
