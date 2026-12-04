@@ -288,6 +288,14 @@
 
 /* ── Badges de Status ──────────────────────────────────────────────────────── */
 
+td[class*="status-"] span {
+    min-width: 185px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
 .status-protocolado span {
     color: #b45309;
     background-color: #fef3c7;

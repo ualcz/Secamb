@@ -42,9 +42,7 @@
         && !$statusDecisaoFinal
         && $statusAtual !== \App\Models\Requerimento::STATUS_PROTOCOLADO
         && $usuarioLogado->temPermissao('processo.analisar');
-    $podeEncaminhar = !$processoFinalizado
-        && !$statusDecisaoFinal
-        && $usuarioLogado->temPermissao('processo.encaminhar');
+    $podeEncaminhar = false;
     $podeResponderEncaminhamento = $podeEncaminhar && $requerimento->setor_retorno_id;
     $motivoAnexarDocumentoIndisponivel = match ($statusAtual) {
         \App\Models\Requerimento::STATUS_PROTOCOLADO => 'Anexar documentos ficará disponível após o início da análise.',
@@ -52,9 +50,7 @@
         \App\Models\Requerimento::STATUS_INDEFERIDO => 'O processo indeferido não aceita novos documentos.',
         default => 'Não é possível anexar documentos nesta etapa.',
     };
-    $motivoEncaminharIndisponivel = $statusDecisaoFinal
-        ? 'Processos deferidos ou indeferidos não podem ser encaminhados.'
-        : 'Processos finalizados não podem ser encaminhados.';
+    $motivoEncaminharIndisponivel = 'Encaminhamento desativado: o sistema opera com apenas um setor.';
     $podeAlterarStatus = !empty($statusParaAtender);
     $haAcaoDesabilitada = $haAtalhoIndisponivel || !$podeAlterarStatus || !$podeAnexarDocumento || !$podeEncaminhar;
     $solicitaComplementacao = $statusModalSelecionado === \App\Models\Requerimento::STATUS_AGUARDANDO_COMPLEMENTACAO;
@@ -128,25 +124,27 @@
                 @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'anexar-documento'])
             </div>
 
-            <div class="acao-botao-grupo">
-                <button
-                    type="button"
-                    class="acao-botao acao-botao-auxiliar acao-botao-encaminhar"
-                    aria-disabled="{{ $podeEncaminhar ? 'false' : 'true' }}"
-                    @if($podeEncaminhar)
-                        data-modal-target="modal-encaminhar"
-                        aria-haspopup="dialog"
-                        aria-controls="modal-encaminhar"
-                    @else
-                        disabled
-                        title="{{ $motivoEncaminharIndisponivel }}"
-                        aria-describedby="acao-status-indisponivel-ajuda"
-                    @endif
-                >
-                    <span class="acao-botao-texto"><strong>Encaminhar</strong></span>
-                </button>
-                @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'encaminhar'])
-            </div>
+            @if(\App\Models\Setor::where('ativo', true)->count() > 1)
+                <div class="acao-botao-grupo">
+                    <button
+                        type="button"
+                        class="acao-botao acao-botao-auxiliar acao-botao-encaminhar"
+                        aria-disabled="{{ $podeEncaminhar ? 'false' : 'true' }}"
+                        @if($podeEncaminhar)
+                            data-modal-target="modal-encaminhar"
+                            aria-haspopup="dialog"
+                            aria-controls="modal-encaminhar"
+                        @else
+                            disabled
+                            title="{{ $motivoEncaminharIndisponivel }}"
+                            aria-describedby="acao-status-indisponivel-ajuda"
+                        @endif
+                    >
+                        <span class="acao-botao-texto"><strong>Encaminhar</strong></span>
+                    </button>
+                    @include('setor.requerimentos.partials.ajuda-acao', ['chaveAjuda' => 'encaminhar'])
+                </div>
+            @endif
 
             @foreach($acoesStatusDiretas as $acao)
                 @php

@@ -25,53 +25,6 @@
             $documentosSolicitados = $requerimento->historicos->where('solicita_novo_documento', true);
         @endphp
 
-        {{-- Distribuição / Técnico Responsável --}}
-        <div class="card-painel" style="margin-top: 16px;">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-                <h3 style="margin: 0; font-size: 1rem; color: #0f172a;">Distribuição e Técnico Responsável</h3>
-                <span style="font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: {{ $configSistemaAtual->isHierarquico() ? '#e0e7ff' : '#dcfce7' }}; color: {{ $configSistemaAtual->isHierarquico() ? '#3730a3' : '#166534' }}; font-weight: 600;">
-                    Modo: {{ $configSistemaAtual->isHierarquico() ? 'Hierárquico' : 'Enxuto (multifunção)' }}
-                </span>
-            </div>
-            <p style="margin: 0 0 12px; font-size: 0.875rem; color: #475569;">
-                Técnico responsável atual:
-                <strong>{{ $requerimento->tecnicoResponsavel?->nome ?? 'Não atribuído' }}</strong>
-                @if($requerimento->tecnicoResponsavel?->cargo)
-                    ({{ $requerimento->tecnicoResponsavel->cargo->nome }})
-                @endif
-            </p>
-
-            @if($usuarioAtual->temPermissao('processo.distribuir') || !$configSistemaAtual->isHierarquico())
-                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end;">
-                    @if($usuarioAtual->temPermissao('processo.distribuir'))
-                        <form action="{{ route('setor.requerimentos.atribuirTecnico', [$setor->id, $requerimento->id]) }}" method="POST" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: end; flex: 1;">
-                            @csrf
-                            <div style="min-width: 240px; flex: 1;">
-                                <label for="tecnico_responsavel_id" class="info-label">Atribuir / Redistribuir para</label>
-                                <select name="tecnico_responsavel_id" id="tecnico_responsavel_id" class="form-control">
-                                    <option value="">Sem técnico atribuído</option>
-                                    @foreach($servidoresSetor as $srv)
-                                        <option value="{{ $srv->id }}" @selected((int) $requerimento->tecnico_responsavel_id === (int) $srv->id)>
-                                            {{ $srv->nome }}{{ $srv->cargo ? ' — ' . $srv->cargo->nome : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <button type="submit" class="btn-atualizar">Salvar atribuição</button>
-                        </form>
-                    @endif
-
-                    @if(!$configSistemaAtual->isHierarquico() && (int) $requerimento->tecnico_responsavel_id !== (int) $usuarioAtual->id)
-                        <form action="{{ route('setor.requerimentos.atribuirTecnico', [$setor->id, $requerimento->id]) }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="tecnico_responsavel_id" value="{{ $usuarioAtual->id }}">
-                            <button type="submit" class="btn-atualizar" style="background: #0f766e;">Assumir processo</button>
-                        </form>
-                    @endif
-                </div>
-            @endif
-        </div>
-
         {{-- Documentos Solicitados e Prazos Específicos --}}
         @if($documentosSolicitados->isNotEmpty())
             <div class="card-painel" style="margin-top: 16px; border-left: 4px solid #0284c7;">
@@ -148,40 +101,6 @@
             </div>
         @endif
 
-        {{-- Enviar Alerta Manual ao Cidadão --}}
-        @if($usuarioAtual->temPermissao('alerta.enviar'))
-            <div class="card-painel" style="margin-top: 16px; border-left: 4px solid #7c3aed;">
-                <h3 style="margin: 0 0 8px; font-size: 1rem; color: #4c1d95;">Enviar Alerta ao Cidadão</h3>
-                <form action="{{ route('setor.requerimentos.alertarCidadao', [$setor->id, $requerimento->id]) }}" method="POST" style="display: flex; flex-direction: column; gap: 10px;">
-                    @csrf
-                    <div style="display: grid; grid-template-columns: 1fr 180px; gap: 10px;">
-                        <div>
-                            <label for="alerta_titulo" class="info-label">Título do alerta</label>
-                            <input type="text" name="titulo" id="alerta_titulo" class="form-control" placeholder="Ex: Atenção ao prazo do documento pendente" required>
-                        </div>
-                        <div>
-                            <label for="alerta_severidade" class="info-label">Severidade</label>
-                            <select name="severidade" id="alerta_severidade" class="form-control">
-                                @foreach(\App\Models\RegraAlerta::SEVERIDADES as $chaveSev => $rotuloSev)
-                                    <option value="{{ $chaveSev }}">{{ $rotuloSev }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label for="alerta_mensagem" class="info-label">Mensagem</label>
-                        <textarea name="mensagem" id="alerta_mensagem" rows="2" class="form-control" placeholder="Informe orientações ou lembretes importantes para o cidadão..." required></textarea>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #334155;">
-                            <input type="checkbox" name="enviar_email" value="1" checked>
-                            Enviar também por e-mail ao requerente
-                        </label>
-                        <button type="submit" class="btn-atualizar">Enviar alerta</button>
-                    </div>
-                </form>
-            </div>
-        @endif
 
         <div class="card-painel" style="margin-top: 16px;">
             <h3 style="margin: 0 0 8px; font-size: 1rem; color: #0f172a;">Transparência, Autenticidade e Diário Oficial (DOM)</h3>

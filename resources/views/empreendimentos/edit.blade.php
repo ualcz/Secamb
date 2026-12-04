@@ -46,27 +46,6 @@
                     </div>
 
                     <div class="emp-form-group emp-col-6">
-                        <label for="tipo_atividade">Atividade Econômica Principal</label>
-                        <input type="text" name="tipo_atividade" id="tipo_atividade" class="emp-input" value="{{ old('tipo_atividade', $empreendimento->tipo_atividade) }}">
-                    </div>
-
-                    <div class="emp-form-group emp-col-3">
-                        <label for="cnae">Cód. Atividade / CNAE</label>
-                        <input type="text" name="cnae" id="cnae" class="emp-input" value="{{ old('cnae', $empreendimento->cnae) }}" placeholder="Ex: B4.1 ou 0810-0/99">
-                    </div>
-
-                    <div class="emp-form-group emp-col-3">
-                        <label for="porte">Porte do Empreendimento</label>
-                        <select name="porte" id="porte" class="emp-select">
-                            <option value="">Selecione o porte...</option>
-                            <option value="Micro" {{ old('porte', $empreendimento->porte) === 'Micro' ? 'selected' : '' }}>Micro</option>
-                            <option value="Pequeno" {{ old('porte', $empreendimento->porte) === 'Pequeno' ? 'selected' : '' }}>Pequeno</option>
-                            <option value="Médio" {{ old('porte', $empreendimento->porte) === 'Médio' ? 'selected' : '' }}>Médio</option>
-                            <option value="Grande" {{ old('porte', $empreendimento->porte) === 'Grande' ? 'selected' : '' }}>Grande</option>
-                        </select>
-                    </div>
-
-                    <div class="emp-form-group emp-col-6">
                         <label for="fase_operacao">Fase de Operação</label>
                         <select name="fase_operacao" id="fase_operacao" class="emp-select">
                             <option value="">Selecione uma opção...</option>

@@ -194,10 +194,6 @@ Route::middleware(['auth', 'responsavel'])->group(function () {
     ->name('setor.requerimentos.prorrogar');
     Route::patch('/setor/{setor}/requerimentos/{requerimento}/documentos-solicitados/{historico}/prazo', [ResponsavelSetorController::class, 'editarPrazoDocumento'])
     ->name('setor.requerimentos.documento-prazo');
-    Route::post('/setor/{setor}/requerimentos/{requerimento}/atribuir-tecnico', [ResponsavelSetorController::class, 'atribuirTecnico'])
-    ->name('setor.requerimentos.atribuirTecnico');
-    Route::post('/setor/{setor}/requerimentos/{requerimento}/alertar-cidadao', [ResponsavelSetorController::class, 'enviarAlertaManual'])
-    ->name('setor.requerimentos.alertarCidadao');
     Route::post('/setor/{setor}/requerimentos/{requerimento}/dom', [ResponsavelSetorController::class, 'registrarPublicacaoDom'])
     ->name('setor.requerimentos.dom');
 });

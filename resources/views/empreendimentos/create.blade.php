@@ -83,33 +83,6 @@
                         />
                     </div>
 
-                    <div class="emp-form-group emp-col-6">
-                        <x-floating-input
-                            name="tipo_atividade"
-                            label="Atividade Econômica Principal"
-                            value="{{ old('tipo_atividade') }}"
-                            placeholder="Ex: Hotelaria, Mineração, Agropecuária, Comércio"/>
-                    </div>
-
-                    <div class="emp-form-group emp-col-3">
-                        <x-floating-input
-                            name="cnae"
-                            label="Cód. Atividade / CNAE"
-                            value="{{ old('cnae') }}"
-                            placeholder="Ex: B4.1 ou 0810-0/99"/>
-                    </div>
-
-                    <div class="floating-group emp-form-group emp-col-3">
-                        <select name="porte" id="porte" class="floating-select emp-select">
-                            <option value="" disabled {{ old('porte') ? '' : 'selected' }} hidden>Selecione...</option>
-                            <option value="Micro" {{ old('porte') === 'Micro' ? 'selected' : '' }}>Micro</option>
-                            <option value="Pequeno" {{ old('porte') === 'Pequeno' ? 'selected' : '' }}>Pequeno</option>
-                            <option value="Médio" {{ old('porte') === 'Médio' ? 'selected' : '' }}>Médio</option>
-                            <option value="Grande" {{ old('porte') === 'Grande' ? 'selected' : '' }}>Grande</option>
-                        </select>
-                        <label for="porte" class="floating-label">Porte do Empreendimento</label>
-                    </div>
-
                     <div class="floating-group emp-form-group emp-col-6">
                         <select name="fase_operacao" id="fase_operacao" class="floating-select emp-select" required>
                             <option value="" disabled {{ old('fase_operacao') ? '' : 'selected' }} hidden>Selecione uma opção...</option>
