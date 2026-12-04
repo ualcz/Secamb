@@ -41,6 +41,24 @@
                 <div><strong>Fase:</strong> <span id="prev-emp-fase"></span></div>
             </div>
         </div>
+
+        @if(isset($processosAnteriores) && $processosAnteriores->isNotEmpty())
+            <div class="campo" style="margin-top: 14px;">
+                <label for="requerimento_origem_id">Processo / Licença Anterior no SECAMB (opcional — para LI, LO, RLO, LA, RC, TLA ou PPV)</label>
+                <select name="requerimento_origem_id" id="requerimento_origem_id" class="form-control">
+                    <option value="">Nenhum / informar manualmente abaixo</option>
+                    @foreach($processosAnteriores as $procAnterior)
+                        <option value="{{ $procAnterior->id }}"
+                            {{ (string) old('requerimento_origem_id') === (string) $procAnterior->id ? 'selected' : '' }}>
+                            #{{ $procAnterior->numero_protocolo ?: $procAnterior->id }} — {{ $procAnterior->objetoDoRequerimento }}
+                            @if($procAnterior->licenca_numero)
+                                (Licença {{ $procAnterior->licenca_numero }}{{ $procAnterior->licenca_validade ? ' · válida até ' . $procAnterior->licenca_validade->format('d/m/Y') : '' }})
+                            @endif
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
     </fieldset>
 
     @include('requerimentos.partials.caracterizacao-campos')

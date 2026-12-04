@@ -18,28 +18,9 @@
 
 
     <div class="protocolo-info">
-        @if(session('success') || session('sucesso'))
-            <div class="alert-sucesso">
-                {{ session('success') ?? session('sucesso') }}
-            </div>
-        @endif
-        @if(session('erro') || $errors->any())
-            <div class="alert-erro" role="alert">
-                @if(session('erro'))
-                    <p>{{ session('erro') }}</p>
-                @endif
-                @if($errors->any())
-                    <ul>
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        @endif
-
             @php
                 $ultimoHistorico = $requerimento->historicos->sortByDesc('created_at')->first();
+                $prazoLimiteComplementacao = $requerimento->prazoLimiteComplementacao();
             @endphp
 
             @if($requerimento->status === \App\Models\Requerimento::STATUS_AGUARDANDO_COMPLEMENTACAO)
@@ -52,6 +33,28 @@
                         </svg>
                         <h4 class="alert-titulo">Ação necessária: complementação solicitada</h4>
                     </div>
+
+                    @if($prazoLimiteComplementacao || $ultimoHistorico?->prazo_limite)
+                        <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.85rem; color: #9a3412;">
+                            @if($ultimoHistorico?->prazo_limite)
+                                <div>
+                                    <strong>Prazo específico para {{ $ultimoHistorico->nome_documento_solicitado ?? 'este documento' }}:</strong>
+                                    até <strong>{{ $ultimoHistorico->prazo_limite->format('d/m/Y') }}</strong>
+                                    @if($ultimoHistorico->prazo_dias)
+                                        ({{ $ultimoHistorico->prazo_dias }} dia(s))
+                                    @endif
+                                </div>
+                            @elseif($prazoLimiteComplementacao)
+                                <strong>Prazo legal para resposta:</strong> até <strong>{{ $prazoLimiteComplementacao->format('d/m/Y') }}</strong>
+                            @endif
+                            @if($requerimento->data_ciencia_complementacao)
+                                (ciência eletrônica registrada em {{ $requerimento->data_ciencia_complementacao->format('d/m/Y H:i') }})
+                            @endif
+                            @if($requerimento->prazo_prorrogado_dias > 0)
+                                · Prorrogado em +{{ $requerimento->prazo_prorrogado_dias }} dia(s)
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="alert-detalhes">
                         <div class="info-grupo">
@@ -86,14 +89,54 @@
                 </div>
             @endif
 
+            @if($requerimento->podeProtocolarRecurso())
+                <div class="card-painel" style="border-left: 4px solid #7c3aed; background: #faf5ff;">
+                    <h4 style="margin: 0 0 6px; color: #5b21b6; font-size: 1rem;">Recurso Administrativo / Pedido de Reconsideração</h4>
+                    <p style="margin: 0 0 12px; font-size: 0.875rem; color: #4c1d95;">
+                        Você pode protocolar recurso administrativo fundamentado
+                        @if($requerimento->prazo_recurso_ate)
+                            até <strong>{{ $requerimento->prazo_recurso_ate->format('d/m/Y') }}</strong>
+                        @endif
+                        para reanálise pela Secretaria.
+                    </p>
+                    <form action="{{ route('requerimentos.recurso', $requerimento->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                            <label for="fundamentacao_recurso" class="info-label">RAZÕES DO RECURSO ADMINISTRATIVO</label>
+                            <textarea name="fundamentacao_recurso" id="fundamentacao_recurso" class="form-control" rows="4" placeholder="Apresente os fundamentos técnicos e jurídicos do pedido de reconsideração..." required>{{ old('fundamentacao_recurso') }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="arquivos_recurso" class="info-label">Documentos comprobatórios (opcional)</label>
+                            <input type="file" name="arquivos[]" id="arquivos_recurso" class="form-control file-input" multiple>
+                        </div>
+                        <button type="submit" class="btn-atualizar">Protocolar Recurso Administrativo</button>
+                    </form>
+                </div>
+            @endif
+
+            @if($requerimento->licenca_numero)
+                <div class="card-painel" style="border-left: 4px solid #059669; background: #f0fdf4;">
+                    <h4 style="margin: 0 0 8px; color: #065f46; font-size: 1rem;">Licença Ambiental Emitida</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.9rem; color: #064e3b;">
+                        <div><strong>Nº da Licença:</strong> {{ $requerimento->licenca_numero }}</div>
+                        @if($requerimento->licenca_emitida_em)
+                            <div><strong>Emitida em:</strong> {{ $requerimento->licenca_emitida_em->format('d/m/Y') }}</div>
+                        @endif
+                        @if($requerimento->licenca_validade)
+                            <div><strong>Validade:</strong> {{ $requerimento->licenca_validade->format('d/m/Y') }}</div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
 
         {{-- CABEÇALHO DO REQUERIMENTO --}}
         <div class="card-painel">
             <div class="card-header-flex requerimento-cabecalho">
                 <div class="requerimento-protocolo">
-                    <span class="info-label">Nº</span>
+                    <span class="info-label">Protocolo Nº</span>
                     <h1 class="card-titulo">
-                        {{ date('Y') }}/{{ $requerimento->id }}
+                        {{ $requerimento->numero_protocolo ?: (($requerimento->created_at?->format('Y') ?? date('Y')) . '/' . $requerimento->id) }}
                     </h1>
                     <span class="requerimento-cabecalho-data">{{ $requerimento->created_at->format('d/m/Y \à\s H:i') }}</span>
                 </div>
@@ -170,17 +213,6 @@
 
                 @include('setor.requerimentos.partials.modals.empreendimento')
             @endif
-
-            @if($errors->any())
-                <div style="background-color: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 0.875rem;">
-                    <ul style="margin: 0; padding-left: 20px;">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
 
         </div>
 

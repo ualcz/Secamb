@@ -62,7 +62,7 @@
                 <div>
                     <span class="info-label">Nº Protocolo</span>
                     <h1 class="card-titulo" style="font-size: 1.5rem; color: #2563eb;">
-                        {{ $requerimento->id }}
+                        {{ $requerimento->numero_protocolo ?: '#' . $requerimento->id }}
                     </h1>
                 </div>
                 @php
@@ -94,15 +94,15 @@
                 </div>
                 <div class="info-grupo">
                     <span class="info-label">Data e Hora de Envio</span>
-                    <span class="info-valor">{{ $requerimento->created_at->format('d/m/Y \\Ã \\s H:i') }}</span>
+                    <span class="info-valor">{{ $requerimento->created_at->format('d/m/Y \à\s H:i') }}</span>
                 </div>
                 <div class="info-grupo">
                     <span class="info-label">Cidadão</span>
-                    <span class="info-valor">{{ $requerimento->usuario?->nome ?? 'NÃ£o informado' }}</span>
+                    <span class="info-valor">{{ $requerimento->usuario?->nome ?? 'Não informado' }}</span>
                 </div>
                 <div class="info-grupo">
                     <span class="info-label">Setor</span>
-                    <span class="info-valor">{{ $requerimento->setor?->setor_sigla ?? 'NÃ£o informado' }}</span>
+                    <span class="info-valor">{{ $requerimento->setor?->setor_sigla ?? 'Não informado' }}</span>
                 </div>
             </div>
 
@@ -112,19 +112,6 @@
                     <span class="info-valor">{{ $requerimento->motivo }}</span>
                 </div>
             </div>
-
-            @if(session('success'))
-                <div class="alert-sucesso">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="erros">
-                    <ul>
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
             @if($requerimento->empreendimento)
                 <div style="margin-top: 1rem; padding: 14px 18px; border-radius: 8px; border: 1px solid #bbf7d0; border-left: 4px solid #059669; background-color: #f0fdf4;">

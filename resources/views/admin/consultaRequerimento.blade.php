@@ -35,16 +35,16 @@
         <div class="filter-grid">
 
             <div class="filter-group">
-                <label class="filter-label">Solicitante</label>
-                <input type="text" name="aluno" value="{{ request('aluno') }}" placeholder="Nome do solicitante..." class="input-filtro">
+                <label class="filter-label">Solicitante / Protocolo</label>
+                <input type="text" name="solicitante" value="{{ request('solicitante', request('aluno')) }}" placeholder="Nome, CPF/CNPJ ou protocolo..." class="input-filtro">
             </div>
 
             <div class="filter-group">
                 <label class="filter-label">Tipo de Pessoa</label>
-                <select name="turma" class="input-filtro">
+                <select name="tipo_pessoa" class="input-filtro">
                     <option value="">Todos</option>
-                    <option value="fisica" {{ request('turma') == 'fisica' ? 'selected' : '' }}>Pessoa Física</option>
-                    <option value="juridica" {{ request('turma') == 'juridica' ? 'selected' : '' }}>Pessoa Jurídica</option>
+                    <option value="fisica" {{ request('tipo_pessoa', request('turma')) == 'fisica' ? 'selected' : '' }}>Pessoa Física</option>
+                    <option value="juridica" {{ request('tipo_pessoa', request('turma')) == 'juridica' ? 'selected' : '' }}>Pessoa Jurídica</option>
                 </select>
             </div>
 
@@ -87,7 +87,7 @@
                     </svg>
                 </button>
 
-                @if(request()->anyFilled(['aluno', 'turma', 'setor', 'status', 'data_inicio', 'data_fim']))
+                @if(request()->anyFilled(['solicitante', 'aluno', 'tipo_pessoa', 'turma', 'setor', 'status', 'data_inicio', 'data_fim']))
                     <a href="{{ route('admin.consultar-requerimentos') }}" class="btn-limpar">
                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
@@ -109,7 +109,7 @@
 
     @if($requerimentos->isEmpty())
         <p style="color: #64748b; font-size: 0.875rem; margin: 0; padding: 12px 0;">
-            @if(request()->filled('aluno') || request()->filled('setor'))
+            @if(request()->anyFilled(['solicitante', 'aluno', 'setor', 'status', 'tipo_pessoa', 'turma', 'data_inicio', 'data_fim']))
                 Nenhum requerimento encontrado para esta busca.
             @else
                 Nenhum requerimento cadastrado.

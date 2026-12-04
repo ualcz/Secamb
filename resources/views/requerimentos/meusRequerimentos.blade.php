@@ -8,6 +8,38 @@
 
 <div class="req-container">
 
+    @php
+        $alertasNaoLidos = \App\Models\NotificacaoCidadao::where('usuario_id', auth()->id())
+            ->naoLidas()
+            ->latest()
+            ->take(3)
+            ->get();
+    @endphp
+    @if($alertasNaoLidos->isNotEmpty())
+        <div style="background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px;">
+                <strong style="color: #92400e;">Você possui {{ $alertasNaoLidos->count() }} alerta(s) recente(s)</strong>
+                <a href="{{ route('cidadao.alertas.index') }}" style="color: #b45309; font-weight: 600; font-size: 0.875rem;">Ver central de alertas</a>
+            </div>
+            <ul style="margin: 0; padding-left: 18px; color: #78350f; font-size: 0.85rem;">
+                @foreach($alertasNaoLidos as $alertaItem)
+                    @php
+                        $linkAlerta = $alertaItem->url
+                            ?: ($alertaItem->requerimento_id
+                                ? route('requerimentos.cidadao.visualizar', $alertaItem->requerimento_id)
+                                : route('requerimentos.cidadao.meusRequerimentos'));
+                    @endphp
+                    <li style="margin-bottom: 6px;">
+                        <strong>{{ $alertaItem->titulo }}</strong> — {{ \Illuminate\Support\Str::limit($alertaItem->mensagem, 110) }}
+                        <a href="{{ $linkAlerta }}" style="display: inline-block; margin-left: 8px; padding: 2px 10px; background: #059669; color: #fff; border-radius: 5px; text-decoration: none; font-size: 0.78rem; font-weight: 600;">
+                            Acessar
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Filtro de Pesquisa com Campo Único --}}
     <div class="req-filter-card">
         <form method="GET" action="{{ route('requerimentos.cidadao.meusRequerimentos') }}" class="req-filter-form">
@@ -53,7 +85,7 @@
                         <tr>
                             <th class="req-col-data">Data</th>
                             <th class="req-col-protocolo">Protocolo</th>
-                            <th class="req-col-setor">CPNJ</th>
+                            <th class="req-col-setor">CNPJ</th>
                             <th class="req-col-setor">Empreendimento</th>
                             <th class="req-col-objeto">Objeto do Requerimento</th>
                             <th class="req-col-status">Status</th>
@@ -73,7 +105,7 @@
                                 </td>
                                 <td class="req-col-setor">
                                     <span class="req-text-setor">
-                                       {{ $requerimento->empreendimento?->cnpj ?? 'Sem CPNJ' }}
+                                       {{ $requerimento->empreendimento?->cnpj ?? 'Sem CNPJ' }}
                                     </span>
                                 </td>
                                 <td class="req-col-setor">
