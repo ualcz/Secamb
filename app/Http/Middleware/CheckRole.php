@@ -14,9 +14,14 @@ class CheckRole
             return redirect('/');
         }
 
-        $userRole = trim(strtolower(Auth::user()->role));
+        $usuario = Auth::user();
+        $userRole = trim(strtolower($usuario->role));
 
         $roles = array_map(fn($role) => strtolower(trim($role)), $roles);
+
+        if (in_array('admin', $roles, true) && $usuario->isAdmin()) {
+            return $next($request);
+        }
 
         if (!in_array($userRole, $roles)) {
             abort(403, 'Acesso não autorizado.');
