@@ -1,5 +1,5 @@
 <x-mail::message>
-@if($autor === 'aluno')
+@if(in_array($autor, ['aluno', 'cidadao'], true))
 # Correção Enviada no Requerimento #{{ $requerimento->numero_protocolo }}
 
 Olá,
