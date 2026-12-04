@@ -34,7 +34,14 @@
             </div>
 
             <div class="acao-modal-secao acao-modal-anexo">
-                <label for="arquivos_historico" class="info-label">Arquivo(s) <span>(obrigatório, até 50 MB cada)</span></label>
+                <div class="acao-modal-label-ajuda">
+                    <label for="arquivos_historico" class="info-label">Arquivo(s) <span>(obrigatório, até 50 MB cada)</span></label>
+                    @include('setor.requerimentos.partials.modals.ajuda-campo', [
+                        'idAjuda' => 'ajuda-arquivos-anexar-documento',
+                        'tituloAjuda' => 'Arquivos anexados',
+                        'descricaoAjuda' => 'Selecione um ou mais arquivos PDF, DOC, DOCX, PNG ou JPG, com até 50 MB cada. Eles serão registrados no histórico da situação atual sem alterar o status do processo.',
+                    ])
+                </div>
                 <input
                     type="file"
                     name="arquivos[]"

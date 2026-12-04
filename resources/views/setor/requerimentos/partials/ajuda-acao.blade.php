@@ -7,6 +7,7 @@
     data-ajuda-chave="{{ $chaveAjuda }}"
     data-ajuda-titulo="{{ $ajudaAcao->titulo }}"
     data-ajuda-descricao="{{ $ajudaAcao->descricao }}"
+    title="{{ $ajudaAcao->descricao }}"
     aria-label="Ajuda: {{ $ajudaAcao->titulo }}"
     aria-haspopup="dialog"
     aria-controls="modal-ajuda-acao"

@@ -16,6 +16,45 @@
     padding: 10px 16px;
 }
 
+.acao-botoes-status {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.acao-botoes-status .acao-botao-grupo {
+    flex: 1 1 0;
+    max-width: none;
+}
+
+.acao-botoes-status .acao-botao {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 25px 6px 6px;
+    justify-content: center;
+    text-align: center;
+}
+
+.acao-botoes-status .acao-botao-ajuda {
+    top: 5px;
+    right: 4px;
+    width: 16px;
+    height: 16px;
+    font-size: 0.68rem;
+}
+
+.acao-botoes-status .acao-botao-texto strong {
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .acao-status-disponiveis-titulo,
 .acao-acoes-adicionais-titulo {
     margin: 0 0 9px;
@@ -432,17 +471,88 @@ body.acao-processando {
     margin-bottom: 15px;
 }
 
-.acao-status-destino {
-    padding: 10px 12px;
-    border: 1px solid #bbf7d0;
-    border-radius: 7px;
-    color: #166534;
-    background: #f0fdf4;
+.acao-modal-campo-status {
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
 }
 
 .acao-modal-secao > .info-label {
     display: block;
     margin-bottom: 7px;
+}
+
+.acao-modal-label-ajuda {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.acao-modal-label-ajuda > .info-label {
+    margin-bottom: 0;
+}
+
+.acao-modal-ajuda-campo {
+    position: static;
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.acao-modal-ajuda-toggle {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+    color: #1d4ed8;
+    background: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+}
+
+.acao-modal-ajuda-toggle:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.38);
+    outline-offset: 2px;
+}
+
+.acao-modal-ajuda-cartao {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + 6px);
+    left: 0;
+    display: none;
+    width: min(360px, 100%);
+    padding: 12px 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: #334155;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.acao-modal-ajuda-campo[data-ajuda-aberta="true"] > .acao-modal-ajuda-cartao,
+.acao-modal-ajuda-campo:hover > .acao-modal-ajuda-cartao,
+.acao-modal-ajuda-campo:focus-within > .acao-modal-ajuda-cartao {
+    display: block;
+}
+
+.acao-modal-ajuda-cartao strong {
+    color: #1e3a8a;
+}
+
+.acao-modal-ajuda-cartao p {
+    margin: 5px 0 0;
 }
 
 .acao-modal-secao > .info-label span {

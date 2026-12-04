@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             CidadaosTesteSeeder::class,
             SecambSeeder::class,
+            RequerimentosDemonstracaoSeeder::class,
         ]);
     }
 }

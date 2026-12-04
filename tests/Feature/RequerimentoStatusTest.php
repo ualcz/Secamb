@@ -472,13 +472,25 @@ test('document attachment becomes available after protocolado enters analysis', 
     $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
         ->assertDontSee('data-modal-target="modal-anexar-documento"', false)
+        ->assertSee('<option value="Em análise" selected>', false)
         ->assertSee('Iniciar análise')
-        ->assertSee('data-status-target="Em análise" aria-disabled="false"', false)
-        ->assertDontSee('data-status-target="Em análise técnica"', false)
+        ->assertSee('aria-label="Ajuda: Novo status"', false)
+        ->assertSee('aria-label="Ajuda: Mensagem para o histórico"', false)
+        ->assertSee('aria-label="Ajuda: Documento ou parecer"', false)
+        ->assertSee('Escolha a próxima etapa permitida para o processo.')
+        ->assertSee('Escreva uma orientação ou justificativa para ficar registrada no histórico do processo.')
+        ->assertSee('Anexe arquivos que apoiem a análise ou a decisão do setor.')
+        ->assertSee('Mensagem para o histórico (opcional)')
+        ->assertDontSee('data-status-target="Aguardando complementação"', false)
         ->assertSee('Anexar documento')
         ->assertSee('aria-disabled="true"', false)
         ->assertSee('disabled', false)
-        ->assertSee('data-ajuda-chave="status-em-analise"', false);
+        ->assertSee('Encerrar')
+        ->assertSee('Emitir licença')
+        ->assertSee('Ações rápidas')
+        ->assertSee('Atender requerimento')
+        ->assertSee('data-ajuda-titulo="Atender requerimento"', false)
+        ->assertSee('Os botões desabilitados não estão disponíveis nesta etapa do processo.');
 
     $this->post(route('setor.requerimentos.anexarDocumento', [$setor->id, $requerimento->id]), [
         'arquivos' => [UploadedFile::fake()->createWithContent('parecer.pdf', 'Parecer')],
@@ -491,13 +503,71 @@ test('document attachment becomes available after protocolado enters analysis', 
     $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
         ->assertSee('data-modal-target="modal-anexar-documento"', false)
-        ->assertSee('data-status-target="Em análise técnica" aria-disabled="false"', false)
-        ->assertSee('data-status-target="Aguardando complementação" aria-disabled="false"', false)
+        ->assertSee('aria-label="Ajuda: Arquivos anexados"', false)
+        ->assertSee('Selecione um ou mais arquivos PDF, DOC, DOCX, PNG ou JPG, com até 50 MB cada.')
+        ->assertSee('<option value="Aguardando complementação"', false)
         ->assertSee('Pedir documento')
+        ->assertSee('Iniciar análise técnica')
+        ->assertDontSee('id="status-destino"', false)
+        ->assertSee('data-status-target="Encerrado"', false)
+        ->assertDontSee('<option value="Encerrado"', false)
         ->assertDontSee('data-status-target="Análise concluída"', false)
-        ->assertSee('id="status" value="Em análise técnica"', false);
+        ->assertSee('<option value="Em análise técnica" selected>', false)
+        ->assertSee('<option value="Aguardando complementação"', false);
 
-    expect($requerimento->fresh()->status)->toBe(Requerimento::STATUS_EM_ANALISE);
+    $this->patch(route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]), [
+        'status' => Requerimento::STATUS_EM_ANALISE_TECNICA,
+    ])->assertSessionDoesntHaveErrors();
+
+    $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
+        ->assertOk()
+        ->assertSee('<option value="Análise concluída" selected>', false)
+        ->assertSee('Concluir análise')
+        ->assertSee('Pedir documento')
+        ->assertSee('data-status-target="Encerrado"', false)
+        ->assertDontSee('<option value="Encerrado"', false);
+
+    $this->patch(route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]), [
+        'status' => Requerimento::STATUS_ANALISE_CONCLUIDA,
+    ])->assertSessionDoesntHaveErrors();
+
+    $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
+        ->assertOk()
+        ->assertSee('<option value="Aguardando vistoria"', false)
+        ->assertSee('Solicitar vistoria')
+        ->assertSee('Deferir requerimento')
+        ->assertSee('Indeferir requerimento');
+
+    $this->patch(route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]), [
+        'status' => Requerimento::STATUS_AGUARDANDO_VISTORIA,
+    ])->assertSessionDoesntHaveErrors();
+
+    $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
+        ->assertOk()
+        ->assertSee('<option value="Vistoria concluída"', false)
+        ->assertSee('Registrar vistoria concluída');
+
+    $this->patch(route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]), [
+        'status' => Requerimento::STATUS_VISTORIA_CONCLUIDA,
+    ])->assertSessionDoesntHaveErrors();
+
+    $this->patch(route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]), [
+        'status' => Requerimento::STATUS_DEFERIDO,
+    ])->assertSessionDoesntHaveErrors();
+
+    $this->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
+        ->assertOk()
+        ->assertSee('data-status-target="Licença emitida"', false)
+        ->assertSee('data-status-target="Encerrado"', false)
+        ->assertSee('Emitir licença')
+        ->assertDontSee('<option value="Licença emitida"', false)
+        ->assertDontSee('<option value="Encerrado"', false)
+        ->assertDontSee('data-modal-target="modal-anexar-documento"', false)
+        ->assertDontSee('data-modal-target="modal-encaminhar"', false)
+        ->assertSee('id="status-direto"', false)
+        ->assertSee('id="arquivos_servidor"', false);
+
+    expect($requerimento->fresh()->status)->toBe(Requerimento::STATUS_DEFERIDO);
 });
 
 test('processes awaiting a response for 120 days are archived and receive a history entry', function () {

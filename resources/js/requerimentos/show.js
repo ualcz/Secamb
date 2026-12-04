@@ -1,22 +1,26 @@
 function toggleMensagemIndeferido() {
     const selectStatus = document.getElementById('status');
+    const statusDireto = document.getElementById('status-direto');
     const textareaMensagem = document.getElementById('observacao');
+    const status = statusDireto && !statusDireto.disabled
+        ? statusDireto.value
+        : selectStatus?.value;
 
-    if (!selectStatus) return;
+    if (!status) return;
 
     const exigeJustificativa = [
         'Aguardando complementação',
         'Indeferido',
         'Encerrado',
-    ].includes(selectStatus.value);
-    const exigeDocumento = selectStatus.value === 'Aguardando complementação';
+    ].includes(status);
+    const exigeDocumento = status === 'Aguardando complementação';
     const boxNomeDocumento = document.getElementById('box-nome-documento');
     const inputNomeDocumento = document.getElementById('nome_documento_solicitado');
     const inputArquivos = document.getElementById('arquivos_servidor');
     const rotuloArquivos = document.getElementById('rotulo-arquivos');
     const obrigatoriedadeArquivos = document.getElementById('obrigatoriedade-arquivos');
     const ajudaArquivos = document.getElementById('ajuda-arquivos');
-    const exigeLicenca = selectStatus.value === 'Licença emitida';
+    const exigeLicenca = status === 'Licença emitida';
 
     if (textareaMensagem) {
         if (exigeJustificativa) {
@@ -58,7 +62,7 @@ function toggleMensagemIndeferido() {
             'Indeferido': 'Justificativa do indeferimento',
             'Encerrado': 'Motivo do encerramento',
         };
-        labelObservacao.textContent = rotulos[selectStatus.value] || 'Mensagem para o histórico (opcional)';
+        labelObservacao.textContent = rotulos[status] || 'Mensagem para o histórico (opcional)';
     }
 }
 
@@ -138,25 +142,62 @@ document.addEventListener('DOMContentLoaded', function () {
     atualizarAssuntosDestino();
 
     const dialogs = document.querySelectorAll('.acao-modal');
+    const selectStatus = document.getElementById('status');
+    if (selectStatus) {
+        selectStatus.addEventListener('change', () => {
+            toggleMensagemIndeferido();
+        });
+    }
+
+    document.querySelectorAll('[data-ajuda-campo-toggle]').forEach(button => {
+        const container = button.closest('.acao-modal-ajuda-campo');
+        if (!container) return;
+
+        button.addEventListener('click', () => {
+            const abrir = container.dataset.ajudaAberta !== 'true';
+            container.dataset.ajudaAberta = String(abrir);
+            button.setAttribute('aria-expanded', String(abrir));
+        });
+    });
+
+    document.addEventListener('click', event => {
+        document.querySelectorAll('.acao-modal-ajuda-campo[data-ajuda-aberta="true"]').forEach(container => {
+            if (container.contains(event.target)) return;
+
+            delete container.dataset.ajudaAberta;
+            const button = container.querySelector('[data-ajuda-campo-toggle]');
+            if (button) {
+                button.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+
     document.querySelectorAll('[data-modal-target]').forEach(button => {
         button.addEventListener('click', () => {
             const dialog = document.getElementById(button.dataset.modalTarget);
             if (dialog && !dialog.open) {
-                if (button.dataset.statusTarget) {
-                    const inputStatus = dialog.querySelector('#status');
-                    const statusDestino = dialog.querySelector('#status-destino');
-                    const titulo = dialog.querySelector('#titulo-modal-atender');
+                const titulo = dialog.querySelector('#titulo-modal-atender');
+                if (titulo && button.dataset.statusLabel) {
+                    titulo.textContent = button.dataset.statusLabel;
+                }
 
-                    if (inputStatus) {
-                        inputStatus.value = button.dataset.statusTarget;
+                const inputStatus = dialog.querySelector('#status');
+                const inputStatusDireto = dialog.querySelector('#status-direto');
+                const seletorStatus = dialog.querySelector('#seletor-status');
+                if (inputStatus && inputStatusDireto && seletorStatus) {
+                    if (button.dataset.statusTarget) {
+                        inputStatus.disabled = true;
+                        inputStatusDireto.disabled = false;
+                        inputStatusDireto.value = button.dataset.statusTarget;
+                        seletorStatus.style.display = 'none';
+                        toggleMensagemIndeferido();
+                    } else {
+                        inputStatus.disabled = false;
+                        inputStatusDireto.disabled = true;
+                        inputStatusDireto.value = '';
+                        seletorStatus.style.display = 'block';
+                        inputStatus.dispatchEvent(new Event('change', { bubbles: true }));
                     }
-                    if (statusDestino) {
-                        statusDestino.textContent = button.dataset.statusTarget;
-                    }
-                    if (titulo && button.dataset.statusLabel) {
-                        titulo.textContent = button.dataset.statusLabel;
-                    }
-                    toggleMensagemIndeferido();
                 }
 
                 dialog.showModal();
@@ -166,6 +207,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     dialogs.forEach(dialog => {
         if (dialog.dataset.openOnLoad === 'true') {
+            if (dialog.dataset.statusDiretoOnLoad !== 'true') {
+                toggleMensagemIndeferido();
+            }
             dialog.showModal();
         }
 

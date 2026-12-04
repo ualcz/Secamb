@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
-test('action help descriptions are loaded from the database for every available action', function () {
+test('action-button help content and hover titles are loaded from the database', function () {
     $cidadao = Usuario::create([
         'nome' => 'Maria de Souza',
         'email' => 'maria@example.com',
@@ -45,8 +45,8 @@ test('action help descriptions are loaded from the database for every available 
         'objetoDoRequerimento' => 'Licença de Instalação',
         'status' => Requerimento::STATUS_EM_ANALISE,
     ]);
-    AjudaAcaoRequerimento::where('chave', 'status-em-analise-tecnica')->update([
-        'titulo' => 'Análise técnica personalizada',
+    AjudaAcaoRequerimento::where('chave', 'anexar-documento')->update([
+        'titulo' => 'Juntada documental personalizada',
         'descricao' => 'Descrição personalizada cadastrada no banco.',
     ]);
 
@@ -54,11 +54,10 @@ test('action help descriptions are loaded from the database for every available 
         ->get(route('setor.requerimentos.show', [$setor->id, $requerimento->id]))
         ->assertOk()
         ->assertSee('data-ajuda-chave="responder-encaminhamento"', false)
-        ->assertSee('data-ajuda-chave="status-em-analise-tecnica"', false)
         ->assertSee('data-ajuda-chave="anexar-documento"', false)
+        ->assertSee('title="Descrição personalizada cadastrada no banco."', false)
         ->assertSee('data-ajuda-chave="encaminhar"', false)
-        ->assertSee('Análise técnica personalizada')
-        ->assertSee('data-ajuda-titulo="Pedir documento"', false)
+        ->assertSee('data-ajuda-titulo="Juntada documental personalizada"', false)
         ->assertSee('data-ajuda-descricao="Descrição personalizada cadastrada no banco."', false);
 
     expect(substr_count($response->getContent(), 'class="acao-botao-ajuda"'))

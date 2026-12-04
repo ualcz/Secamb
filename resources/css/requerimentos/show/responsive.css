@@ -2,6 +2,12 @@
    RESPONSIVIDADE
    ========================================================= */
 
+.acao-status-indisponivel-ajuda {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
 @media (max-width: 900px) {
     .main-content.container {
         max-width: 100%;
@@ -61,6 +67,14 @@
 
     .acao-status-lista {
         flex-wrap: wrap;
+    }
+
+    .acao-botoes-status {
+        flex-wrap: wrap;
+    }
+
+    .acao-botoes-status .acao-botao-grupo {
+        flex: 1 1 calc(50% - 6px);
     }
 
     .acao-status-item {
