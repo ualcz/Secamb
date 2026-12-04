@@ -8,6 +8,13 @@ use Illuminate\Support\Facades\Auth;
 
 class RequerimentoObserver
 {
+    public function creating(Requerimento $requerimento): void
+    {
+        if (empty($requerimento->codigo_verificacao)) {
+            $requerimento->codigo_verificacao = Requerimento::gerarCodigoVerificacaoUnico();
+        }
+    }
+
     public function created(Requerimento $requerimento): void
     {
         HistoricoRequerimento::firstOrCreate(
