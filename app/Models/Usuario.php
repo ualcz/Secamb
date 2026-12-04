@@ -44,6 +44,7 @@ class Usuario extends Authenticatable
 
         // Perfil de acesso
         'role',            // 'cidadao' | 'servidor' | 'admin'
+        'cargo_id',        // Cargo configurável com permissões granulares
         'ativo',
     ];
 
@@ -70,19 +71,62 @@ class Usuario extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        if ($this->role === 'servidor' && $this->cargo_id !== null) {
+            $cargo = $this->relationLoaded('cargo') ? $this->cargo : $this->cargo()->first();
+
+            return $cargo ? $cargo->temPermissao('sistema.admin') : false;
+        }
+
+        return false;
     }
 
     /** Servidor ou admin da Prefeitura têm acesso aos painéis de gestão. */
     public function isServidor(): bool
     {
-        return in_array(strtolower(trim((string) $this->role)), ['servidor', 'tecnico', 'admin'], true);
+        return in_array(strtolower(trim((string) $this->role)), ['servidor', 'admin'], true);
     }
 
-    /** Cidadão que abre processos de licenciamento. */
+    /** Cidadão (ou técnico externo) que abre e acompanha processos de licenciamento. */
     public function isCidadao(): bool
     {
-        return $this->role === 'cidadao';
+        return in_array(strtolower(trim((string) $this->role)), ['cidadao', 'tecnico'], true);
+    }
+
+    public function cargo()
+    {
+        return $this->belongsTo(Cargo::class, 'cargo_id');
+    }
+
+    /**
+     * Verifica se o usuário possui uma permissão granular no sistema.
+     * Administradores e servidores sem cargo restrito atribuído mantêm acesso completo por compatibilidade.
+     */
+    public function temPermissao(string $permissao): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if (! $this->isServidor()) {
+            return false;
+        }
+
+        if ($this->cargo_id === null) {
+            return true;
+        }
+
+        $cargo = $this->relationLoaded('cargo') ? $this->cargo : $this->cargo()->first();
+
+        return $cargo ? $cargo->temPermissao($permissao) : false;
+    }
+
+    public function notificacoes()
+    {
+        return $this->hasMany(NotificacaoCidadao::class, 'usuario_id')->latest();
     }
 
     public function isPessoaFisica(): bool
@@ -197,6 +241,29 @@ class Usuario extends Authenticatable
 
         return $requerimento->empreendimento_id !== null
             && $this->todosEmpreendimentos()->whereKey($requerimento->empreendimento_id)->exists();
+    }
+
+    /**
+     * Indica se CPF/CNPJ e tipo de pessoa estão bloqueados para autoedição
+     * por já existirem vínculos jurídicos (requerimentos ou empreendimentos).
+     */
+    public function documentoBloqueadoParaEdicao(): bool
+    {
+        if (! $this->isCidadao()) {
+            return false;
+        }
+
+        $temDocumento = $this->isPessoaJuridica()
+            ? ! empty($this->cnpj)
+            : ! empty($this->cpf);
+
+        if (! $temDocumento) {
+            return false;
+        }
+
+        return $this->processos()->exists()
+            || Requerimento::where('protocolado_por_id', $this->id)->exists()
+            || $this->todosEmpreendimentos()->exists();
     }
 
     /*

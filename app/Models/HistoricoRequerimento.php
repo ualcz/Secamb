@@ -26,10 +26,14 @@ class HistoricoRequerimento extends Model
         'observacao',                  // Parecer técnico / Justificativa / Resposta do cidadão
         'solicita_novo_documento',     // Indica se foi devolvido para anexar documento complementar
         'nome_documento_solicitado',   // Nome da certidão/documento exigido pelo fiscal ambiental
+        'prazo_dias',                  // Prazo específico em dias definido para este documento
+        'prazo_limite',                // Data limite calculada para entrega deste documento
     ];
 
     protected $casts = [
         'solicita_novo_documento' => 'boolean',
+        'prazo_dias'              => 'integer',
+        'prazo_limite'            => 'datetime',
     ];
 
     public function requerimento(): BelongsTo

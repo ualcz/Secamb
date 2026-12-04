@@ -47,15 +47,18 @@ class Requerimento extends Model
     public const STATUS_DEFERIDO                    = 'Deferido';
     public const STATUS_LICENCA_EMITIDA             = 'Licença emitida';
     public const STATUS_INDEFERIDO                  = 'Indeferido';
+    public const STATUS_EM_RECURSO                  = 'Em recurso';
     public const STATUS_ENCERRADO                   = 'Encerrado';
     public const STATUS_ARQUIVADO_COMPLEMENTACAO    = 'Arquivado por falta de complementação';
     public const DIAS_LIMITE_COMPLEMENTACAO         = 120;
+    public const DIAS_PRAZO_RECURSO                 = 15;
     public const STATUS_ANALISE_ATIVA = [
         self::STATUS_EM_ANALISE,
         self::STATUS_EM_ANALISE_TECNICA,
         self::STATUS_ANALISE_CONCLUIDA,
         self::STATUS_AGUARDANDO_VISTORIA,
         self::STATUS_VISTORIA_CONCLUIDA,
+        self::STATUS_EM_RECURSO,
     ];
 
     public const STATUS_TERMINAIS = [
@@ -76,6 +79,7 @@ class Requerimento extends Model
         self::STATUS_DEFERIDO,
         self::STATUS_LICENCA_EMITIDA,
         self::STATUS_INDEFERIDO,
+        self::STATUS_EM_RECURSO,
         self::STATUS_ENCERRADO,
         self::STATUS_ARQUIVADO_COMPLEMENTACAO,
     ];
@@ -83,11 +87,13 @@ class Requerimento extends Model
     protected $fillable = [
         // ─── Identificação ───────────────────────────────────────────────────
         'numero_protocolo',       // Gerado automaticamente na abertura
+        'codigo_verificacao',     // Código único para validação pública de autenticidade
 
         // ─── Partes envolvidas ───────────────────────────────────────────────
         'usuario_id',             // Representante legal titular do requerimento
         'protocolado_por_id',     // Usuário que realizou o protocolo
         'empreendimento_id',      // Empreendimento para o qual se solicita a licença
+        'requerimento_origem_id', // Processo/licença anterior vinculada (LP -> LI -> LO -> RLO)
         'setor_id',               // Secretaria/Setor da Prefeitura responsável pela análise
         'setor_retorno_id',       // Setor de destino no encaminhamento interno
         'tecnico_responsavel_id', // Servidor responsável pela análise técnica
@@ -100,14 +106,37 @@ class Requerimento extends Model
         'motivo',                 // Justificativa / mensagem do requerimento
         'caracterizacao_empreendimento',
 
-        // ─── Controle de tramitação ──────────────────────────────────────────
+        // ─── Controle de tramitação e prazos ─────────────────────────────────
         'status',                 // Ver constantes STATUS_* acima
         'observacao_analise',     // Parecer técnico / justificativa de devolução/indeferimento
         'data_devolucao',         // Data em que o processo foi devolvido ao cidadão
+        'data_ciencia_complementacao',
+        'prazo_prorrogado_dias',
+        'prazo_complementacao_limite',
+        'motivo_prorrogacao',
+        'data_ciencia_indeferimento',
+        'prazo_recurso_ate',
+        'recurso_enviado_em',
+
+        // ─── Licença emitida e Diário Oficial ────────────────────────────────
+        'licenca_numero',
+        'licenca_emitida_em',
+        'licenca_validade',
+        'extrato_dom_publicado_em',
+        'extrato_dom_edicao',
     ];
 
     protected $casts = [
-        'data_devolucao' => 'datetime',
+        'data_devolucao'              => 'datetime',
+        'data_ciencia_complementacao' => 'datetime',
+        'prazo_prorrogado_dias'       => 'integer',
+        'prazo_complementacao_limite' => 'datetime',
+        'data_ciencia_indeferimento'  => 'datetime',
+        'prazo_recurso_ate'           => 'datetime',
+        'recurso_enviado_em'          => 'datetime',
+        'licenca_emitida_em'          => 'datetime',
+        'licenca_validade'            => 'date',
+        'extrato_dom_publicado_em'    => 'date',
         'caracterizacao_empreendimento' => 'array',
     ];
 
@@ -132,6 +161,18 @@ class Requerimento extends Model
     public function empreendimento()
     {
         return $this->belongsTo(Empreendimento::class, 'empreendimento_id');
+    }
+
+    /** Processo/licença anterior vinculada a este requerimento. */
+    public function requerimentoOrigem()
+    {
+        return $this->belongsTo(self::class, 'requerimento_origem_id');
+    }
+
+    /** Processos derivados (LI, LO, RLO, LA, etc.) vinculados a este requerimento. */
+    public function processosDerivados()
+    {
+        return $this->hasMany(self::class, 'requerimento_origem_id');
     }
 
     /** Setor/Secretaria da Prefeitura responsável. */
@@ -183,7 +224,7 @@ class Requerimento extends Model
     public function getTipoProcessoFormatadoAttribute(): string
     {
         return $this->assunto?->descricao
-            ?: ($this->tipo_processo ?: 'Licenciamento Ambiental');
+            ?: ($this->tipo_processo ?: ($this->objetoDoRequerimento ?: 'Licenciamento Ambiental'));
     }
 
     /** Status do processo visível para o cidadão. */
@@ -236,6 +277,12 @@ class Requerimento extends Model
                 self::STATUS_LICENCA_EMITIDA,
                 self::STATUS_ENCERRADO,
             ],
+            self::STATUS_EM_RECURSO => [
+                self::STATUS_EM_ANALISE,
+                self::STATUS_DEFERIDO,
+                self::STATUS_INDEFERIDO,
+                self::STATUS_ENCERRADO,
+            ],
             default => [],
         };
     }
@@ -264,18 +311,187 @@ class Requerimento extends Model
     |--------------------------------------------------------------------------
     */
 
-    /** Arquiva o processo quando a complementação fica sem resposta por 120 dias. */
+    /** Arquiva o processo quando a complementação fica sem resposta após o prazo legal (específico do documento ou padrão). */
     public function arquivarSeComplementacaoVencida(): bool
     {
-        if (
-            $this->status === self::STATUS_AGUARDANDO_COMPLEMENTACAO
-            && $this->data_devolucao
-            && $this->data_devolucao->lte(now()->subDays(self::DIAS_LIMITE_COMPLEMENTACAO))
-        ) {
-            $this->update(['status' => self::STATUS_ARQUIVADO_COMPLEMENTACAO]);
+        if ($this->status !== self::STATUS_AGUARDANDO_COMPLEMENTACAO) {
+            return false;
+        }
+
+        $limite = $this->prazoLimiteComplementacao();
+        if ($limite && $limite->lte(now())) {
+            $this->update([
+                'status' => self::STATUS_ARQUIVADO_COMPLEMENTACAO,
+                'prazo_recurso_ate' => now()->addDays(self::DIAS_PRAZO_RECURSO),
+            ]);
             return true;
         }
+
         return false;
+    }
+
+    public function prazoLimiteComplementacao(): ?\Illuminate\Support\Carbon
+    {
+        if ($this->status !== self::STATUS_AGUARDANDO_COMPLEMENTACAO) {
+            return null;
+        }
+
+        if ($this->prazo_complementacao_limite) {
+            return $this->prazo_complementacao_limite->copy();
+        }
+
+        $dataBase = $this->data_ciencia_complementacao ?? $this->data_devolucao;
+        if (! $dataBase) {
+            return null;
+        }
+
+        return $dataBase->copy()->addDays(self::DIAS_LIMITE_COMPLEMENTACAO + max(0, (int) $this->prazo_prorrogado_dias));
+    }
+
+    public function registrarCienciaComplementacao(): bool
+    {
+        if (
+            $this->status !== self::STATUS_AGUARDANDO_COMPLEMENTACAO
+            || $this->data_ciencia_complementacao !== null
+        ) {
+            return false;
+        }
+
+        $this->update(['data_ciencia_complementacao' => now()]);
+        return true;
+    }
+
+    public function registrarCienciaIndeferimento(): bool
+    {
+        if (
+            ! in_array($this->status, [self::STATUS_INDEFERIDO, self::STATUS_ARQUIVADO_COMPLEMENTACAO], true)
+            || $this->data_ciencia_indeferimento !== null
+        ) {
+            return false;
+        }
+
+        $agora = now();
+        $this->update([
+            'data_ciencia_indeferimento' => $agora,
+            'prazo_recurso_ate' => $this->prazo_recurso_ate ?? $agora->copy()->addDays(self::DIAS_PRAZO_RECURSO),
+        ]);
+        return true;
+    }
+
+    public function podeProtocolarRecurso(): bool
+    {
+        if (! in_array($this->status, [self::STATUS_INDEFERIDO, self::STATUS_ARQUIVADO_COMPLEMENTACAO], true)) {
+            return false;
+        }
+
+        if ($this->recurso_enviado_em !== null) {
+            return false;
+        }
+
+        return $this->prazo_recurso_ate === null || now()->lte($this->prazo_recurso_ate);
+    }
+
+    public static function gerarCodigoVerificacaoUnico(): string
+    {
+        do {
+            $codigo = 'SECAMB-' . strtoupper(bin2hex(random_bytes(4)));
+        } while (self::where('codigo_verificacao', $codigo)->exists());
+
+        return $codigo;
+    }
+
+    public function garantirCodigoVerificacao(): string
+    {
+        if (! empty($this->codigo_verificacao)) {
+            return $this->codigo_verificacao;
+        }
+
+        $codigo = self::gerarCodigoVerificacaoUnico();
+        if ($this->exists) {
+            $this->forceFill(['codigo_verificacao' => $codigo])->saveQuietly();
+        } else {
+            $this->codigo_verificacao = $codigo;
+        }
+
+        return $codigo;
+    }
+
+    public function extrairSiglaModalidade(): string
+    {
+        $texto = (string) ($this->assunto?->descricao ?: $this->objetoDoRequerimento ?: $this->tipo_processo ?: '');
+        $upper = mb_strtoupper($texto);
+
+        if (preg_match('/\b(RLO|LRA|ALRS|TLA|PPV|DLA|LP|LI|LO|LU|LA|AA|RC)\b/u', $upper, $m)) {
+            return $m[1];
+        }
+
+        return match (true) {
+            str_contains($upper, 'RENOVAÇÃO') || str_contains($upper, 'RENOVACAO') => 'RLO',
+            str_contains($upper, 'REGULARIZAÇÃO') || str_contains($upper, 'REGULARIZACAO') => 'LRA',
+            str_contains($upper, 'UNIFICADA') => 'LU',
+            str_contains($upper, 'PRÉVIA') || str_contains($upper, 'PREVIA') => 'LP',
+            str_contains($upper, 'INSTALAÇÃO') || str_contains($upper, 'INSTALACAO') => 'LI',
+            str_contains($upper, 'OPERAÇÃO') || str_contains($upper, 'OPERACAO') => 'LO',
+            str_contains($upper, 'ALTERAÇÃO') || str_contains($upper, 'ALTERACAO') => 'LA',
+            str_contains($upper, 'DISPENSA') => 'DLA',
+            str_contains($upper, 'AUTORIZAÇÃO') || str_contains($upper, 'AUTORIZACAO') => 'AA',
+            default => 'LA',
+        };
+    }
+
+    public function gerarProximoNumeroLicenca(): string
+    {
+        $ano = now()->format('Y');
+        $sigla = $this->extrairSiglaModalidade();
+        $sequencial = self::whereNotNull('licenca_numero')
+            ->whereYear('licenca_emitida_em', $ano)
+            ->count() + 1;
+
+        do {
+            $numero = sprintf('%s %03d/%s', $sigla, $sequencial, $ano);
+            $sequencial++;
+        } while (self::where('licenca_numero', $numero)->exists());
+
+        return $numero;
+    }
+
+    public function textoExtratoDiarioOficial(): string
+    {
+        $empreendimento = $this->empreendimento;
+        $titular = $this->usuario;
+        $identificacaoTitular = $empreendimento?->cnpj
+            ?: ($titular?->isPessoaJuridica() ? ($titular->cnpj ?: 'CNPJ não informado') : 'Pessoa Física');
+        $nomeEntidade = $empreendimento?->nome ?: ($titular?->nome ?? 'Não informado');
+        $localidade = $empreendimento?->endereco_completo ?: 'Seabra - BA';
+        $ato = $this->status === self::STATUS_LICENCA_EMITIDA
+            ? "CONCESSÃO DE LICENÇA AMBIENTAL ({$this->licenca_numero})"
+            : 'EXTRATO DE REQUERIMENTO / ATO DE LICENCIAMENTO AMBIENTAL';
+
+        $linhas = [
+            'PREFEITURA MUNICIPAL DE SEABRA - ESTADO DA BAHIA',
+            'SECRETARIA MUNICIPAL DE MEIO AMBIENTE (SECAMB / SEMMA)',
+            $ato,
+            "Processo / Protocolo nº: " . ($this->numero_protocolo ?: '#' . $this->id),
+            "Modalidade / Objeto: {$this->tipo_processo_formatado}",
+            "Empreendimento / Requerente: {$nomeEntidade} ({$identificacaoTitular})",
+            "Localização: {$localidade}",
+            "Situação atual: {$this->status}",
+        ];
+
+        if ($this->licenca_numero) {
+            $linhas[] = "Licença nº: {$this->licenca_numero}";
+        }
+        if ($this->licenca_emitida_em) {
+            $linhas[] = "Emitida em: {$this->licenca_emitida_em->format('d/m/Y')}";
+        }
+        if ($this->licenca_validade) {
+            $linhas[] = "Validade: {$this->licenca_validade->format('d/m/Y')}";
+        }
+        if ($this->codigo_verificacao) {
+            $linhas[] = "Código de autenticidade: {$this->codigo_verificacao}";
+        }
+
+        return implode("\n", $linhas);
     }
 
     /** Assunto do e-mail de tramitação (mantém o encadeamento de thread). */
