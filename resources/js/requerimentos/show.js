@@ -15,6 +15,7 @@ function toggleMensagemIndeferido() {
     ].includes(status);
     const exigeDocumento = status === 'Aguardando complementação';
     const boxNomeDocumento = document.getElementById('box-nome-documento');
+    const boxDadosLicenca = document.getElementById('box-dados-licenca');
     const inputNomeDocumento = document.getElementById('nome_documento_solicitado');
     const inputArquivos = document.getElementById('arquivos_servidor');
     const rotuloArquivos = document.getElementById('rotulo-arquivos');
@@ -32,6 +33,9 @@ function toggleMensagemIndeferido() {
 
     if (boxNomeDocumento) {
         boxNomeDocumento.style.display = exigeDocumento ? 'block' : 'none';
+    }
+    if (boxDadosLicenca) {
+        boxDadosLicenca.style.display = exigeLicenca ? 'block' : 'none';
     }
     if (inputNomeDocumento) {
         if (exigeDocumento) {
