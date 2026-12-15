@@ -138,16 +138,6 @@
                     @include('requerimentos.partials.caracterizacao-resumo')
                 </div>
             @endif
-
-            <details style="margin-top: 1rem;">
-                <summary style="cursor: pointer; font-weight: 600;">Editar caracterização desta solicitação</summary>
-                <form action="{{ route('admin.historico.caracterizacao', $requerimento) }}" method="POST" data-caracterizacao-form>
-                    @csrf
-                    @method('PATCH')
-                    @include('requerimentos.partials.caracterizacao-campos')
-                    <button type="submit" class="btn-atualizar">Salvar caracterização</button>
-                </form>
-            </details>
         </div>
     </div>
 </div>
