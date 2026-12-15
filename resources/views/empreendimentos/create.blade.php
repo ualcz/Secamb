@@ -41,7 +41,7 @@
     <div class="emp-form-card">
         <div class="emp-form-header">
             <h2>Cadastrar Novo Empreendimento</h2>
-            <p>Preencha os dados da empresa/empreendimento e do responsável legal perante a Secretaria Municipal de Meio Ambiente de Seabra.</p>
+            <p>Informe os dados do empreendimento e do responsável legal.</p>
         </div>
 
         <form action="{{ route('empreendimentos.store') }}" method="POST">
