@@ -8,6 +8,20 @@ function salvarArquivosRascunho(form, inputAlterado = null) {
 
 function mudarPasso(passo) {
     const form = document.getElementById('formRequerimento');
+    const isPreviewAdmin = form?.dataset.previewAdmin === 'true';
+
+    if (isPreviewAdmin) {
+        document.querySelectorAll('.form-step').forEach(el => {
+            el.style.display = 'none';
+        });
+        const etapaAlvo = document.querySelector(`.form-step[data-step="${passo}"]`);
+        if (etapaAlvo) {
+            etapaAlvo.style.display = 'block';
+            etapaAlvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+    }
+
     if (Number(passo) === 2 && !form?.querySelector('input[name="objetoDoRequerimento"]:checked')) {
         const primeiroObjeto = form?.querySelector('input[name="objetoDoRequerimento"]');
         if (primeiroObjeto) {

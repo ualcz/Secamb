@@ -80,6 +80,60 @@ class AdminSetorController extends Controller
             ->with('success', 'Setor criado com sucesso!');
     }
 
+    public function visualizarFormulario($id)
+    {
+        $this->autorizarSetor((int) $id);
+
+        $setor = Setor::with(['assuntosAtivos.documentos'])->findOrFail($id);
+        $modelos = Setor::obterSetoresFormatados();
+
+        $modeloAtivo = $modelos[$setor->id] ?? [
+            'id' => $setor->id,
+            'titulo' => $setor->titulo ?: $setor->setor_nome,
+            'setor_sigla' => $setor->setor_sigla,
+            'setor_nome' => $setor->setor_nome,
+            'email' => $setor->email,
+            'objetos' => $setor->assuntosAtivos->pluck('descricao', 'id')->all(),
+            'assuntos' => $setor->assuntosAtivos->mapWithKeys(fn ($assunto) => [
+                $assunto->id => [
+                    'id' => $assunto->id,
+                    'descricao' => $assunto->descricao,
+                    'observacao' => $assunto->observacao,
+                    'documentos' => $assunto->documentos->map(fn ($doc) => [
+                        'id' => $doc->id,
+                        'nome' => $doc->nome,
+                        'obrigatorio' => (bool) $doc->obrigatorio,
+                    ])->values()->all(),
+                ],
+            ])->all(),
+        ];
+
+        $modeloChave = $modeloAtivo['id'];
+        $setorDestino = [
+            'nome' => $modeloAtivo['setor_nome'] ?? 'Setor Responsável',
+            'email' => $modeloAtivo['email'] ?? 'meioambiente@seabra.ba.gov.br',
+        ];
+        $empreendimentos = collect();
+        $processosAnteriores = collect();
+        $empreendimentoSelecionadoId = null;
+        $objetosComRascunho = [];
+        $objetoSelecionado = null;
+        $previewAdmin = true;
+
+        return view('requerimentos.form', compact(
+            'modelos',
+            'modeloChave',
+            'modeloAtivo',
+            'setorDestino',
+            'empreendimentos',
+            'processosAnteriores',
+            'empreendimentoSelecionadoId',
+            'objetosComRascunho',
+            'objetoSelecionado',
+            'previewAdmin'
+        ));
+    }
+
     public function edit($id)
     {
         $this->autorizarSetor((int) $id);

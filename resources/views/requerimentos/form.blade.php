@@ -59,6 +59,21 @@
         </div>
     @endif
 
+    @php
+        $isPreviewAdmin = (bool) ($previewAdmin ?? false);
+    @endphp
+
+    @if($isPreviewAdmin)
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;">
+            <div style="font-size: 0.9rem;">
+                <strong>Modo de visualização administrativa</strong> — Navegue por todas as etapas sem preencher campos obrigatórios. O envio está desabilitado.
+            </div>
+            <a href="{{ route('admin.setores.edit', $modeloAtivo['id'] ?? 0) }}" style="padding: 7px 14px; background: #1d4ed8; color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+                ← Voltar para edição
+            </a>
+        </div>
+    @endif
+
     <p id="status-rascunho-requerimento" class="rascunho-status" role="status" aria-live="polite"></p>
 
     @php
@@ -77,12 +92,14 @@
             || $errors->hasAny($camposEtapaCaracterizacao);
     @endphp
 
-        <form id="formRequerimento" action="{{ route('cidadao.enviar-email') }}" method="POST" enctype="multipart/form-data"
+        <form id="formRequerimento" action="{{ $isPreviewAdmin ? '#' : route('cidadao.enviar-email') }}" method="POST" enctype="multipart/form-data"
+            @if($isPreviewAdmin) novalidate @endif
+            data-preview-admin="{{ $isPreviewAdmin ? 'true' : 'false' }}"
             data-draft-key="requerimento-{{ auth()->id() }}-{{ $modeloAtivo['id'] ?? 'geral' }}"
             data-draft-url="{{ route('requerimentos.rascunhos.show', ['setor' => $modeloAtivo['id'] ?? 0]) }}"
             data-draft-files-url="{{ route('requerimentos.rascunhos.arquivos.salvar', ['setor' => $modeloAtivo['id'] ?? 0]) }}"
             data-form-url="{{ route('requerimentos.cidadao.novo', ['setor' => $modeloAtivo['id'] ?? 0]) }}"
-            data-restore-draft="true"
+            data-restore-draft="{{ $isPreviewAdmin ? 'false' : 'true' }}"
             data-step-on-error="{{ $errors->has('objetoDoRequerimento') ? 1 : ($erroEtapaCaracterizacao ? 2 : ($errors->any() ? 3 : '')) }}"
             data-motivo-invalido="{{ $errors->has('motivo') ? 'true' : 'false' }}"
             data-clear-draft="{{ session()->has('sucesso') ? 'true' : 'false' }}">

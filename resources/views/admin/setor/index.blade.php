@@ -166,10 +166,22 @@
                             <span class="badge-inativo">Inativo</span>
                         @endif
                     </td>
-                    <td style="text-align: center;">
-                        <a href="{{ route('admin.setores.edit', $modelo->id) }}" class="btn-acao">
-                            Editar
-                        </a>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <div style="display: inline-grid; grid-auto-flow: column; gap: 6px; align-items: center;">
+                            <a href="{{ route('admin.setores.visualizar-formulario', $modelo->id) }}"
+                               class="btn-voltar"
+                               title="Visualizar formulário"
+                               aria-label="Visualizar formulário"
+                               style="padding: 6px 9px; height: 32px; box-sizing: border-box;">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </a>
+                            <a href="{{ route('admin.setores.edit', $modelo->id) }}" class="btn-acao" style="height: 32px; box-sizing: border-box;">
+                                Editar
+                            </a>
+                        </div>
                     </td>
                 </tr>
             @empty

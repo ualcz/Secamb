@@ -111,8 +111,14 @@
 
     <div class="step-nav">
         <button type="button" class="btn-voltar" onclick="mudarPasso(2)">Anterior</button>
-        <button type="submit" class="btn-enviar" id="btn-enviar-requerimento">
-            Finalizar
-        </button>
+        @if($previewAdmin ?? false)
+            <button type="button" class="btn-enviar" id="btn-enviar-requerimento" disabled style="opacity: 0.6; cursor: not-allowed;" title="Envio desabilitado no modo de visualização">
+                Envio desabilitado (visualização)
+            </button>
+        @else
+            <button type="submit" class="btn-enviar" id="btn-enviar-requerimento">
+                Finalizar
+            </button>
+        @endif
     </div>
 </div>
