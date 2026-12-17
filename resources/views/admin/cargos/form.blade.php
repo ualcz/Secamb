@@ -5,8 +5,14 @@
 
 @section('content')
 @vite('resources/css/setor/consulta-requerimento.css')
+<style>
+    main.container {
+        max-width: 95% !important;
+        width: 95% !important;
+    }
+</style>
 
-<section class="dash-section" style="max-width: 900px; margin: 0 auto;">
+<section class="dash-section" style="width: 100%;">
     <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
         <h2 class="dash-section-title" style="margin: 0;">
             {{ $cargo->exists ? 'Editar Cargo: ' . $cargo->nome : 'Novo Cargo' }}
@@ -36,13 +42,15 @@
             <div style="grid-column: 1 / -1;">
                 <label style="display: inline-block; font-size: 0.875rem; cursor: pointer;">
                     <input type="checkbox" name="ativo" value="1" {{ old('ativo', $cargo->ativo ?? true) ? 'checked' : '' }} style="vertical-align: middle; margin-right: 6px;">
-                    Cargo ativo
+                    Cargo ativo <x-help-tooltip texto="Quando desmarcado, este cargo não pode ser atribuído a novos usuários." />
                 </label>
             </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px;">
-            <strong style="font-size: 0.92rem; color: #0f172a;">Permissões *</strong>
+            <strong style="font-size: 0.92rem; color: #0f172a;">
+                Permissões * <x-help-tooltip texto="Defina exatamente o que este cargo pode executar ou use os presets ao lado para preencher rapidamente." />
+            </strong>
             <div style="display: grid; grid-auto-flow: column; gap: 6px;">
                 <button type="button" onclick="selecionarPreset('enxuto')" style="padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 0.78rem; cursor: pointer;">Enxuto</button>
                 <button type="button" onclick="selecionarPreset('analista')" style="padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 0.78rem; cursor: pointer;">Analista</button>
@@ -55,18 +63,18 @@
             $selecionadas = old('permissoes', $cargo->permissoes ?? []);
         @endphp
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 20px;">
             @foreach($permissoesCatalogo as $chave => $meta)
-                <label style="display: block; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; cursor: pointer; font-size: 0.85rem; color: #0f172a;">
+                <label style="display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; cursor: pointer; font-size: 0.85rem; color: #0f172a;">
                     <input
                         type="checkbox"
                         name="permissoes[]"
                         value="{{ $chave }}"
                         class="perm-checkbox"
                         {{ in_array($chave, $selecionadas, true) ? 'checked' : '' }}
-                        style="vertical-align: middle; margin-right: 6px;"
+                        style="margin: 0;"
                     >
-                    <strong>{{ $meta['rotulo'] }}</strong>
+                    <span><strong>{{ $meta['rotulo'] }}</strong>@if(!empty($meta['descricao']))<x-help-tooltip :texto="$meta['descricao']" />@endif</span>
                 </label>
             @endforeach
         </div>

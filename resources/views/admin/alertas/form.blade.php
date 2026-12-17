@@ -5,8 +5,14 @@
 
 @section('content')
 @vite('resources/css/setor/consulta-requerimento.css')
+<style>
+    main.container {
+        max-width: 95% !important;
+        width: 95% !important;
+    }
+</style>
 
-<section class="dash-section" style="max-width: 820px; margin: 0 auto;">
+<section class="dash-section" style="width: 100%;">
     <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
         <h2 class="dash-section-title" style="margin: 0;">
             {{ $regra->exists ? 'Editar Regra' : 'Nova Regra de Alerta' }}
@@ -29,7 +35,7 @@
 
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px;">
             <div>
-                <label class="filter-label" for="gatilho">Gatilho *</label>
+                <label class="filter-label" for="gatilho" style="display: block; margin-bottom: 6px; white-space: nowrap;">Gatilho * <x-help-tooltip texto="Evento do sistema que dispara este alerta automaticamente." /></label>
                 <select name="gatilho" id="gatilho" class="input-filtro" style="width: 100%;" required>
                     @foreach($gatilhos as $chave => $rotulo)
                         <option value="{{ $chave }}" {{ old('gatilho', $regra->gatilho) === $chave ? 'selected' : '' }}>{{ $rotulo }}</option>
@@ -37,11 +43,11 @@
                 </select>
             </div>
             <div>
-                <label class="filter-label" for="dias_antecedencia">Dias antes</label>
+                <label class="filter-label" for="dias_antecedencia" style="display: block; margin-bottom: 6px; white-space: nowrap;">Dias antes <x-help-tooltip texto="Quantidade de dias antes do vencimento para disparar alertas agendados." /></label>
                 <input type="number" name="dias_antecedencia" id="dias_antecedencia" class="input-filtro" style="width: 100%;" min="1" max="365" value="{{ old('dias_antecedencia', $regra->dias_antecedencia) }}">
             </div>
             <div>
-                <label class="filter-label" for="severidade">Severidade *</label>
+                <label class="filter-label" for="severidade" style="display: block; margin-bottom: 6px; white-space: nowrap;">Severidade * <x-help-tooltip texto="Define o nível de destaque visual do alerta para o cidadão." /></label>
                 <select name="severidade" id="severidade" class="input-filtro" style="width: 100%;" required>
                     @foreach($severidades as $chave => $rotulo)
                         <option value="{{ $chave }}" {{ old('severidade', $regra->severidade) === $chave ? 'selected' : '' }}>{{ $rotulo }}</option>
@@ -60,7 +66,7 @@
             $statusAlvoSelecionados = old('status_alvo', $regra->status_alvo ?? []);
         @endphp
         <div id="box-status-alvo" style="display: {{ $gatilhoAtual === 'status_alterado' ? 'block' : 'none' }}; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc;">
-            <label class="filter-label" style="margin-bottom: 6px; display: block;">Status que disparam este alerta (vazio = todos)</label>
+            <label class="filter-label" style="margin-bottom: 6px; display: block; white-space: nowrap;">Status que disparam este alerta <x-help-tooltip texto="Marque os status desejados ou deixe todos desmarcados para disparar em qualquer mudança de status." /></label>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px;">
                 @foreach($statusDisponiveis as $statusItem)
                     <label style="display: block; font-size: 0.83rem; cursor: pointer;">
@@ -78,7 +84,7 @@
         </div>
 
         <div>
-            <label class="filter-label" for="mensagem_template">Mensagem *</label>
+            <label class="filter-label" for="mensagem_template" style="display: block; margin-bottom: 6px; white-space: nowrap;">Mensagem * <x-help-tooltip texto="Use as variáveis abaixo para preencher automaticamente protocolo, status, despacho e prazos no texto." /></label>
             <textarea name="mensagem_template" id="mensagem_template" rows="3" class="input-filtro" style="width: 100%;" required>{{ old('mensagem_template', $regra->mensagem_template) }}</textarea>
             <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
                 Variáveis: <code>{protocolo}</code>, <code>{objeto}</code>, <code>{status}</code>, <code>{observacao}</code>, <code>{documento}</code>, <code>{prazo_final}</code>, <code>{dias_restantes}</code>, <code>{licenca}</code>

@@ -79,7 +79,41 @@
             </table>
         </div>
 
-        <div style="margin-top: 1rem;">
+        <style>
+            .secamb-paginacao nav {
+                display: grid;
+                gap: 10px;
+                align-items: center;
+            }
+            .secamb-paginacao p {
+                color: #64748b !important;
+                font-size: 0.85rem;
+                margin: 0;
+            }
+            .secamb-paginacao a,
+            .secamb-paginacao span[aria-disabled="true"] > span,
+            .secamb-paginacao span[aria-current="page"] > span {
+                background-color: #ffffff !important;
+                color: #334155 !important;
+                border-color: #cbd5e1 !important;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+            .secamb-paginacao a:hover {
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+            }
+            .secamb-paginacao span[aria-current="page"] > span {
+                background-color: #2563eb !important;
+                color: #ffffff !important;
+                border-color: #2563eb !important;
+            }
+            .secamb-paginacao span[aria-disabled="true"] > span {
+                background-color: #f8fafc !important;
+                color: #94a3b8 !important;
+            }
+        </style>
+        <div class="secamb-paginacao" style="margin-top: 1.25rem;">
             {{ $atividades->links() }}
         </div>
     @endif

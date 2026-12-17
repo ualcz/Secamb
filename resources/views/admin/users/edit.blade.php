@@ -5,8 +5,14 @@
 
 @section('content')
 @vite('resources/css/setor/consulta-requerimento.css')
+<style>
+    main.container {
+        max-width: 95% !important;
+        width: 95% !important;
+    }
+</style>
 
-<section class="dash-section" style="max-width: 760px; margin: 0 auto;">
+<section class="dash-section" style="width: 100%;">
     <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
         <h2 class="dash-section-title" style="margin: 0;">Editar Usuário</h2>
         <a href="{{ route('admin.users.index') }}" style="padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #334155; font-size: 0.85rem; font-weight: 600;">
