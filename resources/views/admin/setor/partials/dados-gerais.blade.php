@@ -6,40 +6,40 @@
         </h3>
     </div>
 
-    <form action="{{ route('admin.setores.update', $modelo->id) }}" method="POST">
+    <form action="{{ route('admin.setores.update', $modelo->id) }}" method="POST" style="width: 100%; max-width: none;">
         @csrf
         @method('PUT')
 
-        <div class="grid-dados-gerais">
+        <div class="grid-dados-gerais" style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; width: 100%; max-width: none !important;">
             {{-- Sigla do Setor --}}
-            <div class="form-group col-span-3">
+            <div class="form-group col-span-3" style="grid-column: span 3;">
                 <label for="setor_sigla">Sigla do Setor:*</label>
-                <input type="text" id="setor_sigla" name="setor_sigla" value="{{ old('setor_sigla', $modelo->setor_sigla) }}" placeholder="Ex: SECAMB" required>
+                <input type="text" id="setor_sigla" name="setor_sigla" style="width: 100%; box-sizing: border-box;" value="{{ old('setor_sigla', $modelo->setor_sigla) }}" placeholder="Ex: SECAMB" required>
             </div>
 
             {{-- Nome Completo do Setor --}}
-            <div class="form-group col-span-9">
+            <div class="form-group col-span-9" style="grid-column: span 9;">
                 <label for="setor_nome">Nome Completo do Setor:*</label>
-                <input type="text" id="setor_nome" name="setor_nome" value="{{ old('setor_nome', $modelo->setor_nome) }}" placeholder="Ex: Secretaria Municipal de Meio Ambiente" required>
+                <input type="text" id="setor_nome" name="setor_nome" style="width: 100%; box-sizing: border-box;" value="{{ old('setor_nome', $modelo->setor_nome) }}" placeholder="Ex: Secretaria Municipal de Meio Ambiente" required>
             </div>
 
             {{-- Título do Formulário --}}
-            <div class="form-group col-span-12">
+            <div class="form-group col-span-6" style="grid-column: span 6;">
                 <label for="titulo">Título do Formulário:*</label>
-                <input type="text" id="titulo" name="titulo" value="{{ old('titulo', $modelo->titulo) }}" placeholder="Ex: Requerimento de Licenciamento Ambiental" required>
+                <input type="text" id="titulo" name="titulo" style="width: 100%; box-sizing: border-box;" value="{{ old('titulo', $modelo->titulo) }}" placeholder="Ex: Requerimento de Licenciamento Ambiental" required>
             </div>
 
             {{-- E-mail de Recebimento --}}
-            <div class="form-group col-span-12">
+            <div class="form-group col-span-6" style="grid-column: span 6;">
                 <label for="email">E-mail Oficial do Setor:*</label>
-                <input type="email" id="email" name="email" value="{{ old('email', $modelo->email) }}" placeholder="meioambiente@seabra.ba.gov.br">
+                <input type="email" id="email" name="email" style="width: 100%; box-sizing: border-box;" value="{{ old('email', $modelo->email) }}" placeholder="meioambiente@seabra.ba.gov.br">
             </div>
 
            @if(auth()->user()->role === 'admin')
            {{-- Responsáveis pelo Setor --}}
-            <div class="form-group col-span-12">
-                <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155;">
-                    Responsáveis pelo Setor:
+            <div class="form-group col-span-12" style="grid-column: span 12;">
+                <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155; white-space: nowrap;">
+                    Responsáveis pelo Setor: <x-help-tooltip texto="Servidores vinculados que podem acessar o painel deste setor, analisar e tramitar processos." />
                 </label>
 
                 @php
@@ -70,23 +70,25 @@
 
             @if(auth()->user()->role === 'admin')
                 {{-- Status Ativo --}}
-                <div class="form-group col-span-12" style="margin-top: 4px;">
-                    <label class="card-toggle-ativo">
-                        <input type="checkbox" name="ativo" value="1" {{ old('ativo', $modelo->ativo) ? 'checked' : '' }} style="width: 18px; height: 18px; cursor: pointer; accent-color: #2563eb;">
+                <div class="form-group col-span-6" style="grid-column: span 6; margin-top: 4px;">
+                    <label class="card-toggle-ativo" style="width: 100%; height: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px;">
+                        <input type="checkbox" name="ativo" value="1" {{ old('ativo', $modelo->ativo) ? 'checked' : '' }} style="width: 18px; height: 18px; cursor: pointer; accent-color: #2563eb; margin: 0;">
                         <div>
-                            <strong style="display: block; font-size: 0.875rem; color: #1e293b;">Setor Ativo</strong>
-                            <span style="font-size: 0.75rem; color: #64748b;">Define se o setor está em funcionamento no sistema.</span>
+                            <strong style="display: inline-block; font-size: 0.875rem; color: #1e293b; white-space: nowrap;">
+                                Setor Ativo <x-help-tooltip texto="Quando marcado, o setor fica disponível para operação e recebimento de processos no sistema." />
+                            </strong>
                         </div>
                     </label>
                 </div>
 
                 {{-- Setor Interno --}}
-                <div class="form-group col-span-12" style="margin-top: 4px;">
-                    <label class="card-toggle-ativo">
-                        <input type="checkbox" name="is_interno" value="1" {{ old('is_interno', $modelo->is_interno) ? 'checked' : '' }} style="width: 18px; height: 18px; cursor: pointer; accent-color: #7c3aed;">
+                <div class="form-group col-span-6" style="grid-column: span 6; margin-top: 4px;">
+                    <label class="card-toggle-ativo" style="width: 100%; height: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px;">
+                        <input type="checkbox" name="is_interno" value="1" {{ old('is_interno', $modelo->is_interno) ? 'checked' : '' }} style="width: 18px; height: 18px; cursor: pointer; accent-color: #7c3aed; margin: 0;">
                         <div>
-                            <strong style="display: block; font-size: 0.875rem; color: #1e293b;">Setor Interno</strong>
-                            <span style="font-size: 0.75rem; color: #64748b;">Setores internos <strong>não aparecem para o usuário comum/cidadão</strong> na tela de abertura de processos (utilizado para despachos técnicos e tramitações internas).</span>
+                            <strong style="display: inline-block; font-size: 0.875rem; color: #1e293b; white-space: nowrap;">
+                                Setor Interno <x-help-tooltip texto="Setores internos não aparecem para o cidadão na abertura de processos; são usados apenas para tramitações e despachos internos entre setores." />
+                            </strong>
                         </div>
                     </label>
                 </div>

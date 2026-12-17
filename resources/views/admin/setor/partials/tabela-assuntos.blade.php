@@ -119,7 +119,7 @@
                                                class="input-tabela">
                                     </div>
                                     <div style="flex: 4; min-width: 220px;">
-                                        <label class="label-campo">Observação / Requisito</label>
+                                        <label class="label-campo" style="white-space: nowrap;">Observação / Requisito <x-help-tooltip texto="Orientação exibida ao cidadão ao selecionar este requerimento." /></label>
                                         <input form="{{ $formUpdateId }}"
                                                type="text"
                                                name="observacao"
@@ -128,7 +128,7 @@
                                                class="input-tabela">
                                     </div>
                                     <div style="flex: 4; min-width: 220px;">
-                                        <label class="label-campo">Link da norma (opcional)</label>
+                                        <label class="label-campo" style="white-space: nowrap;">Link da norma (opcional) <x-help-tooltip texto="URL de decreto, portaria ou página informativa exibida como referência ao cidadão." /></label>
                                         <input form="{{ $formUpdateId }}"
                                                type="url"
                                                name="link_norma"
@@ -139,7 +139,7 @@
                                     </div>
 
                                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;">
-                                        <label class="label-campo">Ativo</label>
+                                        <label class="label-campo" style="white-space: nowrap;">Ativo <x-help-tooltip texto="Desmarque para ocultar este requerimento sem excluí-lo." /></label>
                                         <input form="{{ $formUpdateId }}"
                                                type="checkbox"
                                                name="ativo"
@@ -195,6 +195,14 @@ function togglePainelAssunto(panelId) {
     const row = document.getElementById(panelId);
     if (!row) return;
     const isOpen = row.style.display !== 'none';
+
+    if (!isOpen && typeof window.secambSetorTemAlteracao === 'function' && window.secambSetorTemAlteracao()) {
+        if (typeof window.secambSinalizarAlteracoes === 'function') {
+            window.secambSinalizarAlteracoes('Salve as alterações atuais antes de editar outro requerimento.');
+        }
+        return;
+    }
+
     row.style.display = isOpen ? 'none' : 'table-row';
 }
 </script>

@@ -28,10 +28,16 @@
     <table id="{{ $tabelaDocsId }}" class="tabela-docs-nested" style="min-width: 820px; margin-top: 4px; {{ $hasDocs ? '' : 'display: none;' }}">
         <thead>
             <tr>
-                <th>Documento *</th>
-                <th>Orientações</th>
-                <th>Link do modelo</th>
-                <th style="width: 80px; text-align: center;">Obrigatório</th>
+                <th style="white-space: nowrap;">Documento *</th>
+                <th style="white-space: nowrap;">
+                    Orientações <x-help-tooltip texto="Instruções exibidas ao cidadão sobre como preencher ou emitir este documento." />
+                </th>
+                <th style="white-space: nowrap;">
+                    Link do modelo <x-help-tooltip texto="URL opcional para o cidadão baixar um modelo ou formulário de referência." />
+                </th>
+                <th style="width: 115px; text-align: center; white-space: nowrap;">
+                    Obrigatório <x-help-tooltip texto="Quando marcado, o cidadão não consegue enviar o requerimento sem anexar este documento." />
+                </th>
                 <th style="width: 50px; text-align: center;">Ações</th>
             </tr>
         </thead>

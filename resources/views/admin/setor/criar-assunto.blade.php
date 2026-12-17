@@ -5,6 +5,16 @@
 
 @section('content')
 @vite('resources/css/admin/setor.css')
+<style>
+    main.container {
+        max-width: 95% !important;
+        width: 95% !important;
+    }
+    .card-criar-requerimento {
+        max-width: none !important;
+        width: 100% !important;
+    }
+</style>
 
 <div class="card-criar-requerimento">
     {{-- Cabeçalho --}}
@@ -22,52 +32,39 @@
         </a>
     </div>
 
-    {{-- Feedback de erros --}}
-    @if($errors->any())
-        <div style="background: #fce8e6; color: #c5221f; padding: 10px 14px; margin-bottom: 18px; border: 1px solid #fad2cf; border-radius: 6px; font-size: 0.875rem;">
-            <ul style="margin: 0; padding-left: 18px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- Formulário --}}
     <form action="{{ route('admin.setores.assuntos.store', $setor->id) }}" method="POST">
         @csrf
 
         {{-- Campos Principais --}}
-        <div style="display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px;">
-            <div>
-                <label class="label-campo">Descrição *</label>
+        <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-bottom: 22px;">
+            <div style="grid-column: span 4;">
+                <label class="label-campo" style="white-space: nowrap;">Descrição *</label>
                 <input type="text"
                        name="descricao"
                        value="{{ old('descricao') }}"
-                       placeholder="Ex: Declaração de Horário Individual"
+                       placeholder="Ex: Licença Prévia (LP)"
                        required
                        class="input-tabela">
             </div>
 
-            <div>
-                <label class="label-campo">Link da norma (opcional)</label>
+            <div style="grid-column: span 4;">
+                <label class="label-campo" style="white-space: nowrap;">Observação / Requisito <x-help-tooltip texto="Orientação exibida ao cidadão ao selecionar este requerimento." /></label>
+                <input type="text"
+                       name="observacao"
+                       value="{{ old('observacao') }}"
+                       placeholder="Ex: Necessita assinatura da coordenação"
+                       class="input-tabela">
+            </div>
+
+            <div style="grid-column: span 4;">
+                <label class="label-campo" style="white-space: nowrap;">Link da norma (opcional) <x-help-tooltip texto="URL de decreto, portaria ou página informativa exibida como referência ao cidadão." /></label>
                 <input type="url"
                        name="link_norma"
                        value="{{ old('link_norma') }}"
                        placeholder="https://..."
                        maxlength="2048"
                        class="input-tabela">
-            </div>
-
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <div style="flex: 4; min-width: 280px;">
-                    <label class="label-campo">Observação / Requisito</label>
-                    <input type="text"
-                           name="observacao"
-                           value="{{ old('observacao') }}"
-                           placeholder="Ex: Necessita assinatura da coordenação"
-                           class="input-tabela">
-                </div>
             </div>
         </div>
 
@@ -92,10 +89,16 @@
                 <table class="tabela-docs-nested" style="min-width: 820px; margin-bottom: 0; background: #fff;">
                     <thead>
                         <tr>
-                            <th style="min-width: 190px;">Documento *</th>
-                            <th style="min-width: 220px;">Orientações</th>
-                            <th style="min-width: 220px;">Link do modelo</th>
-                            <th style="width: 80px; text-align: center;">Obrigatório</th>
+                            <th style="min-width: 190px; white-space: nowrap;">Documento *</th>
+                            <th style="min-width: 220px; white-space: nowrap;">
+                                Orientações <x-help-tooltip texto="Instruções exibidas ao cidadão sobre como preencher ou emitir este documento." />
+                            </th>
+                            <th style="min-width: 220px; white-space: nowrap;">
+                                Link do modelo <x-help-tooltip texto="URL opcional para o cidadão baixar um modelo ou formulário de referência." />
+                            </th>
+                            <th style="width: 115px; text-align: center; white-space: nowrap;">
+                                Obrigatório <x-help-tooltip texto="Quando marcado, o cidadão não consegue enviar o requerimento sem anexar este documento." />
+                            </th>
                             <th style="width: 50px; text-align: center;">Ações</th>
                         </tr>
                     </thead>
