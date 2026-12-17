@@ -529,3 +529,22 @@ test('seeder cria regras de alerta para todos os status do sistema sem duplicar'
         expect($regrasStatus->contains(fn ($r) => $r->status_alvo === [$status]))->toBeTrue();
     }
 });
+
+test('administrador pode visualizar formulario do setor como usuario comum sem envio', function () {
+    $cenario = criarCenarioBasicoSetor();
+
+    $this->actingAs($cenario['admin'])
+        ->get(route('admin.setores.visualizar-formulario', $cenario['setor']->id))
+        ->assertOk()
+        ->assertSee('Modo de visualização administrativa')
+        ->assertSee('data-preview-admin="true"', false)
+        ->assertSee('Envio desabilitado (visualização)');
+});
+
+test('usuario autenticado nao acessa tela de login', function () {
+    $cenario = criarCenarioBasicoSetor();
+
+    $this->actingAs($cenario['cidadao'])
+        ->get(route('login'))
+        ->assertRedirect();
+});

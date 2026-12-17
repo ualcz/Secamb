@@ -39,14 +39,16 @@ Route::get('/consulta-publica', [ConsultaPublicaController::class, 'index'])->na
 |--------------------------------------------------------------------------
 | Todos os perfis (cidadão, servidor, admin) fazem login com e-mail e senha.
 */
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', function () {
+        return view('auth.login');
+    })->name('login');
 
-Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login']);
 
-Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
+});
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
@@ -151,6 +153,7 @@ Route::middleware(['auth', 'role:admin,servidor'])->group(function () {
 Route::middleware(['auth', 'setor.config'])->group(function () {
     Route::get('/admin/setores', [AdminSetorController::class, 'index'])->name('admin.setores.index');
     Route::get('/admin/setores/{id}/editar', [AdminSetorController::class, 'edit'])->name('admin.setores.edit');
+    Route::get('/admin/setores/{id}/visualizar-formulario', [AdminSetorController::class, 'visualizarFormulario'])->name('admin.setores.visualizar-formulario');
     Route::put('/admin/setores/{id}', [AdminSetorController::class, 'update'])->name('admin.setores.update');
     Route::get('/admin/setores/{id}/assuntos/criar', [AdminSetorController::class, 'createAssunto'])->name('admin.setores.assuntos.create');
     Route::post('/admin/setores/{id}/assuntos', [AdminSetorController::class, 'storeAssunto'])->name('admin.setores.assuntos.store');
